@@ -44,7 +44,7 @@ php vendor/wp-cli/wp-cli/php/boot-fs.php --path=wordpress plugin activate ur-law
 php -S 127.0.0.1:8765 -t wordpress
 ```
 
-M1 驗證過的項目（WordPress 6.9.12、PHP 8.3、MariaDB 10.11）：
+M1 驗證過的項目（WordPress 6.9.12 與 **7.1.5（正式站版本）**、PHP 8.3、MariaDB 10.11）：
 
 - 啟用後 8 張表、2 個角色、管理員 3 個權限都建立；重跑建表不報錯
 - 設定經驗證才寫入：數字限制範圍、無效 pcode 剔除並提示、無效 Email 保留原值並提示、缺欄位不會清空既有值
@@ -54,6 +54,6 @@ M1 驗證過的項目（WordPress 6.9.12、PHP 8.3、MariaDB 10.11）：
 - `/wp-json/ur-laws/v1/whitelist` 匿名可讀；`/status` 匿名回 401、管理員回 200
 - 瀏覽器實測：8 個後台頁面與 5 個設定分頁都正常，表單儲存成功並顯示訊息，無 JavaScript 錯誤
 
-尚未驗證：PHP 7.4 實際執行（只在 8.3 跑過；程式刻意避開 PHP 8 專屬語法）。
+尚未驗證：MySQL 5.7（正式站）實機測試，測試站用的是 MariaDB 10.11；中文全文搜尋（ngram）只有 MySQL 有，M5 要兩種都測。
 
 ![總覽](../docs/screenshots/01-總覽.png)
