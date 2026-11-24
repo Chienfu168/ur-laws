@@ -54,17 +54,35 @@ class BundleValidator {
 			}
 			$keys[ $key ] = true;
 
-			foreach ( array( 'title', 'level' ) as $f ) {
-				if ( empty( $doc[ $f ] ) || ! is_string( $doc[ $f ] ) ) {
-					$errors[] = "{$where} 缺少 {$f}";
+			// merge = versions_only：只補版本（例如歷史版本），不動法規本身的欄位；法規必須已存在。
+			$versions_only = isset( $doc['merge'] ) && 'versions_only' === $doc['merge'];
+			if ( isset( $doc['merge'] ) && ! $versions_only ) {
+				$errors[] = "{$where} 的 merge 不合法：{$doc['merge']}";
+			}
+			if ( ! $versions_only ) {
+				foreach ( array( 'title', 'level' ) as $f ) {
+					if ( empty( $doc[ $f ] ) || ! is_string( $doc[ $f ] ) ) {
+						$errors[] = "{$where} 缺少 {$f}";
+					}
+				}
+				self::check_enum( $errors, $where, 'level', $doc, Schema::LEVELS );
+				self::check_enum( $errors, $where, 'shape', $doc, Schema::SHAPES, true );
+				self::check_enum( $errors, $where, 'status', $doc, Schema::DOC_STATUSES, true );
+			}
+
+			if ( isset( $doc['flags'] ) ) {
+				foreach ( (array) $doc['flags'] as $f ) {
+					if ( empty( $f['flag'] ) || ! in_array( $f['flag'], Schema::FLAG_TYPES, true ) || empty( $f['detail'] ) || ! is_string( $f['detail'] ) ) {
+						$errors[] = "{$where} 有不合法的待辦";
+						break;
+					}
 				}
 			}
-			self::check_enum( $errors, $where, 'level', $doc, Schema::LEVELS );
-			self::check_enum( $errors, $where, 'shape', $doc, Schema::SHAPES, true );
-			self::check_enum( $errors, $where, 'status', $doc, Schema::DOC_STATUSES, true );
 
 			if ( empty( $doc['versions'] ) || ! is_array( $doc['versions'] ) ) {
-				$errors[] = "{$where} 沒有任何版本";
+				if ( ! ( $versions_only && ! empty( $doc['flags'] ) ) ) {
+					$errors[] = "{$where} 沒有任何版本";
+				}
 				continue;
 			}
 			$vkeys = array();

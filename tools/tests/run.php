@@ -146,6 +146,17 @@ eq( 'low', $r['promulgated_confidence'], '日期不一致 → low' );
 $r = MojHistory::infer( array( 'LawModifiedDate' => '20200101', 'LawHistories' => '' ) );
 eq( 'fail', $r['promulgated_confidence'], '沒有沿革 → fail' );
 
+// 中央法規標準法（59.8.31）之前的版本不套用「第三日」規則
+$r = MojHistory::infer(
+	array(
+		'LawModifiedDate' => '19640901',
+		'LawHistories'    => "1.中華民國五十三年九月一日總統令修正公布全文",
+		'LawArticles'     => array( array( 'ArticleType' => 'A', 'ArticleContent' => '本法自公布日施行。' ) ),
+	)
+);
+eq( null, $r['valid_from'], '民國 59 年前的版本不推算施行日' );
+eq( 'pre_standard_act', $r['valid_from_basis'], '民國 59 年前的版本標記' );
+
 // ── BundleBuilder：法務部一部法規 → 資料包的 doc
 $law = array(
 	'LawLevel'         => '法律',
@@ -223,6 +234,29 @@ $rels = BundleBuilder::authorized_by(
 	array( '都市更新條例' => 'D0070008', '預算法' => 'T0020001' )
 );
 eq( array( 'D0070008#18', 'T0020001#21' ), array_column( $rels, 'from' ), '母法名稱前夾了一段句子' );
+
+// ── 臺北市法規系統：頁面解析（離線樣本）與跨來源比對
+use UrLaws\Tools\TaipeiSource;
+$fixture = file_get_contents( __DIR__ . '/fixtures/taipei-articles.html' );
+$page    = TaipeiSource::parse_articles( $fixture, 'fixture' );
+eq( '都市更新條例', $page['title'], '臺北市頁面：法規名稱' );
+eq( true, $page['not_current'], '臺北市頁面：非現行版本' );
+eq( 4, count( $page['articles'] ), '臺北市頁面：章節＋條文數' );
+eq( 'C', $page['articles'][0]['ArticleType'], '臺北市頁面：第一個是章節' );
+eq( '第 22-1 條', $page['articles'][2]['ArticleNo'], '臺北市頁面：條號' );
+$tn = TaipeiSource::nodes( $page['articles'] );
+eq( '22-1', $tn[2]['no'], '臺北市頁面：條號正規化' );
+eq( 1, $tn[3]['deleted'], '臺北市頁面：刪除條文' );
+$hist = TaipeiSource::parse_versions( file_get_contents( __DIR__ . '/fixtures/taipei-history.html' ) );
+eq( array( '19981111', '20030129', '20241113' ), array_column( $hist, 'ymd' ), '臺北市歷史沿革：版本日期' );
+eq( array(), TaipeiSource::diff_loose(
+	array( array( 'type' => 'article', 'no' => '2', 'content' => '在縣(市)為縣(市)政府。' ) ),
+	array( array( 'type' => 'article', 'no' => '2', 'content' => "在縣（市）為\n縣（市）政府。" ) )
+), '半形全形括號與換行不算不同' );
+eq( array( '2' ), TaipeiSource::diff_loose(
+	array( array( 'type' => 'article', 'no' => '2', 'content' => '在縣（市）為縣（市）政府。' ) ),
+	array( array( 'type' => 'article', 'no' => '2', 'content' => '在縣（市）為縣政府。' ) )
+), '文字真的不同要抓出來' );
 
 printf( "%d 項測試，%d 項失敗\n", $GLOBALS['count'], $GLOBALS['fails'] );
 exit( $GLOBALS['fails'] ? 1 : 0 );

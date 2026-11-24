@@ -16,6 +16,9 @@ if ( ! defined( 'ABSPATH' ) && ! defined( 'UR_LAWS_CLI' ) ) {
 
 class MojHistory {
 
+	/** 中央法規標準法公布日 */
+	const STANDARD_ACT_DATE = '1970-08-31';
+
 	/**
 	 * 沿革文字切成各筆。
 	 *
@@ -93,6 +96,13 @@ class MojHistory {
 				$valid_from = RocDate::add_days( $promulgated, 2 );
 				$basis      = 'article_from_promulgation';
 			}
+		}
+
+		// 「公布日起算第三日」是中央法規標準法第 13 條（民國 59 年 8 月 31 日公布）的規定，
+		// 更早的版本不能套用，改為不推算、留待人工核對。
+		if ( $promulgated && strcmp( $promulgated, self::STANDARD_ACT_DATE ) < 0 && in_array( $basis, array( 'history_from_promulgation', 'article_from_promulgation' ), true ) ) {
+			$valid_from = null;
+			$basis      = 'pre_standard_act';
 		}
 
 		if ( $partial ) {

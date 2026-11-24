@@ -172,6 +172,11 @@ class BundleImporter {
 		$dt  = Schema::table( 'doc' );
 		$key = $d['doc_key'];
 
+		if ( isset( $d['merge'] ) && 'versions_only' === $d['merge'] ) {
+			$this->import_versions_only( $d, $bundle_id, $now );
+			return;
+		}
+
 		$auto = array(
 			'shape'         => isset( $d['shape'] ) ? $d['shape'] : 'statute',
 			'level'         => $d['level'],
@@ -238,6 +243,51 @@ class BundleImporter {
 		Timeline::recompute( $doc_id );
 
 		if ( $doc_changed ) {
+			$this->changed_docs++;
+		}
+	}
+
+	/**
+	 * 只補版本（歷史版本補齊）：法規本身的欄位一律不動。
+	 */
+	private function import_versions_only( array $d, $bundle_id, $now ) {
+		global $wpdb;
+		$key    = $d['doc_key'];
+		$doc_id = (int) $wpdb->get_var( $wpdb->prepare( 'SELECT id FROM ' . Schema::table( 'doc' ) . ' WHERE doc_key = %s', $key ) ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared
+		if ( ! $doc_id ) {
+			throw new ImportException( array( "{$key} 還不在網站上，不能只補版本。請先匯入法務部現行版。" ) );
+		}
+		$changed = false;
+		foreach ( isset( $d['versions'] ) ? (array) $d['versions'] : array() as $v ) {
+			if ( $this->import_version( $doc_id, $key, $v, $bundle_id, $now ) ) {
+				$changed = true;
+			}
+		}
+		Timeline::recompute( $doc_id );
+
+		foreach ( isset( $d['flags'] ) ? (array) $d['flags'] : array() as $f ) {
+			$ft     = Schema::table( 'flag' );
+			$exists = $wpdb->get_var( $wpdb->prepare( "SELECT id FROM {$ft} WHERE doc_id = %d AND flag = %s AND detail = %s AND status <> 'resolved'", $doc_id, $f['flag'], $f['detail'] ) ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+			if ( ! $exists ) {
+				$wpdb->insert(
+					$ft,
+					array(
+						'flag'        => $f['flag'],
+						'doc_id'      => $doc_id,
+						'object_type' => 'doc',
+						'object_id'   => $doc_id,
+						'detail'      => $f['detail'],
+						'status'      => 'open',
+						'bundle_id'   => $bundle_id,
+						'created_at'  => $now,
+						'updated_at'  => $now,
+					)
+				);
+				$this->warnings[] = "{$key}：{$f['detail']}";
+				$changed          = true;
+			}
+		}
+		if ( $changed ) {
 			$this->changed_docs++;
 		}
 	}

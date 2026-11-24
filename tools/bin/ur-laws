@@ -6,6 +6,8 @@
  *   php tools/bin/ur-laws fetch  --out DIR
  *   php tools/bin/ur-laws build  --law ChLaw.json.zip --order ChOrder.json.zip --out DIR
  *                                (--site URL [--key KEY] | --whitelist FILE) [--max-kb 2048] [--all]
+ *   php tools/bin/ur-laws history --site URL --law ChLaw.json.zip --order ChOrder.json.zip --out DIR
+ *                                [--codes data/codes.csv] [--only D0070008,D0070010] [--delay 2] [--cache DIR]
  *   php tools/bin/ur-laws upload --site URL (--key KEY | --user U --app-password P) [--dry-run] FILE...
  *   php tools/bin/ur-laws test
  *
@@ -18,6 +20,7 @@ require __DIR__ . '/../src/bootstrap.php';
 
 use UrLaws\Tools\BundleBuilder;
 use UrLaws\Tools\Http;
+use UrLaws\Tools\TaipeiSource;
 
 const MOJ_API = 'https://law.moj.gov.tw/api/Ch/';
 
@@ -174,6 +177,98 @@ function cmd_build( array $o ) {
 	}
 }
 
+/**
+ * 從臺北市法規查詢系統補歷史版本。只送比網站現行版更舊、且網站上還沒有的版本。
+ */
+function cmd_history( array $o ) {
+	foreach ( array( 'site', 'law', 'order' ) as $k ) {
+		if ( empty( $o[ $k ] ) ) {
+			fail( "缺少 --{$k}" );
+		}
+	}
+	$out   = isset( $o['out'] ) ? $o['out'] : 'build/history';
+	$codes = isset( $o['codes'] ) ? $o['codes'] : __DIR__ . '/../../data/codes.csv';
+	$only  = ! empty( $o['only'] ) ? array_map( 'strtoupper', array_map( 'trim', explode( ',', $o['only'] ) ) ) : array();
+	if ( ! is_dir( $out ) && ! mkdir( $out, 0777, true ) ) {
+		fail( "無法建立 {$out}" );
+	}
+
+	$r = Http::request( 'GET', api( $o['site'], '/hashes' ), auth_headers( $o ) );
+	if ( 200 !== $r['status'] ) {
+		fail( "讀取網站現有版本失敗 HTTP {$r['status']}（需要上傳權限）" );
+	}
+	$site = json_decode( $r['body'], true )['hashes'];
+
+	// 法務部現行版：用來比對臺北市的現行版
+	$moj = BundleBuilder::from_moj_files( $o['law'], $o['order'], array_keys( (array) $site ), array(), true );
+	$moj_current = array();
+	foreach ( $moj['docs'] as $d ) {
+		$moj_current[ $d['doc_key'] ] = $d['versions'][0];
+	}
+
+	$rows = array_map( 'str_getcsv', file( $codes, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES ) );
+	array_shift( $rows );
+	$tp   = new TaipeiSource( isset( $o['delay'] ) ? (float) $o['delay'] : 2.0, isset( $o['cache'] ) ? $o['cache'] : null );
+	$docs = array();
+	foreach ( $rows as $row ) {
+		list( $pcode, $name, $fl ) = array_pad( $row, 3, '' );
+		if ( '' === $fl || ( $only && ! in_array( $pcode, $only, true ) ) ) {
+			continue;
+		}
+		if ( empty( $site[ $pcode ] ) ) {
+			out( "略過 {$pcode} {$name}：網站上還沒有這部法規（先跑每週匯入）" );
+			continue;
+		}
+		$keys   = array_map( 'strval', array_keys( $site[ $pcode ] ) );
+		$before = max( $keys );
+		out( "{$pcode} {$name}（臺北市 {$fl}）" );
+		$res = $tp->history_versions( $fl, $keys, $before, 'out' );
+
+		$flags = array();
+		if ( $res['latest'] && $res['latest']['title'] !== $name ) {
+			fail( "{$pcode} 對照錯誤：臺北市 {$fl} 的名稱是「{$res['latest']['title']}」，不是「{$name}」。請修正 data/codes.csv" );
+		}
+		if ( $res['latest'] && isset( $moj_current[ $pcode ] ) ) {
+			$m = $moj_current[ $pcode ];
+			if ( $res['latest']['version_key'] !== $m['version_key'] ) {
+				out( "  ⚠ 現行版本不同：臺北市 {$res['latest']['version_key']}、法務部 {$m['version_key']}（其中一邊尚未更新）" );
+			} else {
+				$diff = TaipeiSource::diff_loose( $res['latest']['nodes'], $m['nodes'] );
+				if ( $diff ) {
+					$flags[] = array(
+						'flag'   => 'history_mismatch',
+						'detail' => "臺北市系統與法務部的現行版（{$m['version_key']}）條文不一致：第 " . implode( '、', array_slice( $diff, 0, 20 ) ) . ' 條',
+					);
+					out( '  ⚠ ' . $flags[0]['detail'] );
+				} else {
+					out( '  現行版與法務部一致' );
+				}
+			}
+		}
+		out( sprintf( '  臺北市共 %d 版，補 %d 版', $res['listed'], count( $res['versions'] ) ) );
+		if ( $res['versions'] || $flags ) {
+			$docs[] = array(
+				'doc_key'  => $pcode,
+				'merge'    => 'versions_only',
+				'versions' => $res['versions'],
+				'flags'    => $flags,
+			);
+		}
+	}
+
+	$files = array();
+	foreach ( $docs as $doc ) {
+		$bundle = BundleBuilder::bundle( array( $doc ), array( 'taipei' => gmdate( 'Y-m-d' ) ), trim( (string) @shell_exec( 'git rev-parse HEAD 2>/dev/null' ) ) );
+		$file   = sprintf( '%s/history-%s.json', $out, $doc['doc_key'] );
+		file_put_contents( $file, json_encode( $bundle, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES ) );
+		$files[] = $file;
+	}
+	out( '產生 ' . count( $files ) . ' 個資料包（一部法規一包）' );
+	if ( getenv( 'GITHUB_OUTPUT' ) ) {
+		file_put_contents( getenv( 'GITHUB_OUTPUT' ), 'bundles=' . count( $files ) . "\n", FILE_APPEND );
+	}
+}
+
 function cmd_upload( array $o, array $files ) {
 	if ( empty( $o['site'] ) ) {
 		fail( '缺少 --site' );
@@ -220,6 +315,9 @@ try {
 		case 'build':
 			cmd_build( $opts );
 			break;
+		case 'history':
+			cmd_history( $opts );
+			break;
 		case 'upload':
 			cmd_upload( $opts, $rest );
 			break;
@@ -227,7 +325,7 @@ try {
 			passthru( PHP_BINARY . ' ' . escapeshellarg( __DIR__ . '/../tests/run.php' ), $code );
 			exit( $code );
 		default:
-			out( "用法：ur-laws fetch|build|upload|test（說明見檔案開頭）" );
+			out( "用法：ur-laws fetch|build|history|upload|test（說明見檔案開頭）" );
 			exit( $cmd ? 1 : 0 );
 	}
 } catch ( \Throwable $e ) {
