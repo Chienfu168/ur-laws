@@ -20,7 +20,6 @@ class PlaceholderPage {
 		'review'          => array( '待辦', 'M4', '待核對日期、核對過期、函釋依據已修正、歷史版本不一致，一鍵跳到要處理的地方。' ),
 		'interpretations' => array( '解釋函', 'M4', '解釋函列表與編輯：字號、日期、機關、主旨、說明、解釋條文（法規 → 版本 → 條號）、狀態、取代關係。' ),
 		'article_map'     => array( '條號對照', 'M4', '全文修正的新舊條號對照，可上傳 CSV、逐列編輯。' ),
-		'import'          => array( '匯入', 'M2', '手動上傳資料包（先試算差異再確認匯入）、匯入紀錄與錯誤訊息。' ),
 	);
 
 	public static function __callStatic( $name, $args ) {

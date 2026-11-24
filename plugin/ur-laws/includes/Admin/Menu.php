@@ -20,6 +20,7 @@ class Menu {
 
 	public static function register() {
 		add_action( 'admin_menu', array( __CLASS__, 'add_pages' ) );
+		ImportPage::register();
 		add_action( 'admin_enqueue_scripts', array( __CLASS__, 'assets' ) );
 	}
 
@@ -41,7 +42,7 @@ class Menu {
 			array( '-review', '待辦', Capabilities::EDIT, array( '\UrLaws\Admin\PlaceholderPage', 'review' ) ),
 			array( '-interpretations', '解釋函', Capabilities::EDIT, array( '\UrLaws\Admin\PlaceholderPage', 'interpretations' ) ),
 			array( '-article-map', '條號對照', Capabilities::EDIT, array( '\UrLaws\Admin\PlaceholderPage', 'article_map' ) ),
-			array( '-import', '匯入', Capabilities::MANAGE, array( '\UrLaws\Admin\PlaceholderPage', 'import' ) ),
+			array( '-import', '匯入', Capabilities::MANAGE, array( '\UrLaws\Admin\ImportPage', 'render' ) ),
 			array( '-revisions', '修改紀錄', Capabilities::EDIT, array( '\UrLaws\Admin\RevisionsPage', 'render' ) ),
 			array( '-settings', '設定', Capabilities::MANAGE, array( '\UrLaws\Admin\SettingsPage', 'render' ) ),
 		);

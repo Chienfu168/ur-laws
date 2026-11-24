@@ -1,0 +1,77 @@
+# 每週匯入法務部法規到都更大全（www.fudawang.com）
+#
+# 需要在 repo 的 Settings → Secrets and variables → Actions 設定：
+#   Secret   UR_LAWS_KEY   後台「都更大全 → 匯入 → 上傳金鑰」產生的金鑰
+#   Variable UR_LAWS_SITE  網站網址，例如 https://www.fudawang.com
+#
+# 法務部每週五更新，這裡排在週六 10:17（台灣時間）。也可以在 Actions 頁手動執行。
+name: 法務部每週匯入
+
+on:
+  schedule:
+    - cron: "17 2 * * 6"
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "只試算，不寫入網站"
+        type: boolean
+        default: false
+      all:
+        description: "不比對網站現況，全部重送"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: moj-import
+  cancel-in-progress: false
+
+jobs:
+  import:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      UR_LAWS_KEY: ${{ secrets.UR_LAWS_KEY }}
+      SITE: ${{ vars.UR_LAWS_SITE }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: 檢查設定
+        run: |
+          if [ -z "$SITE" ] || [ -z "$UR_LAWS_KEY" ]; then
+            echo "::error::請先設定 Variable UR_LAWS_SITE 與 Secret UR_LAWS_KEY"
+            exit 1
+          fi
+
+      - name: 單元測試
+        run: php tools/bin/ur-laws test
+
+      - name: 下載法務部資料
+        run: php tools/bin/ur-laws fetch --out build/moj
+
+      - name: 產生資料包（只含有變動的法規）
+        id: build
+        run: |
+          php tools/bin/ur-laws build \
+            --law build/moj/ChLaw.json.zip --order build/moj/ChOrder.json.zip \
+            --site "$SITE" --out build/bundles \
+            ${{ inputs.all && '--all' || '' }}
+
+      - name: 上傳到網站
+        if: steps.build.outputs.bundles != '0'
+        run: |
+          php tools/bin/ur-laws upload --site "$SITE" \
+            ${{ inputs.dry_run && '--dry-run' || '' }} build/bundles/*.json
+
+      - name: 保存原始資料與資料包
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: moj-${{ github.run_id }}
+          path: |
+            build/moj/*.zip
+            build/bundles/*.json
+          retention-days: 90
+          if-no-files-found: ignore

@@ -26,6 +26,7 @@ class Plugin {
 
 		add_action( 'init', array( __CLASS__, 'on_init' ) );
 		add_action( 'rest_api_init', array( '\UrLaws\Rest\Routes', 'register' ) );
+		add_action( 'ur_laws_bundle_imported', array( __CLASS__, 'purge_page_cache' ) );
 
 		if ( is_admin() ) {
 			Admin\Menu::register();
@@ -43,6 +44,14 @@ class Plugin {
 			delete_option( 'ur_laws_flush_rewrite' );
 			flush_rewrite_rules( false );
 		}
+	}
+
+	/**
+	 * 匯入有變動後清頁面快取，避免讀者看到舊條文。
+	 * 正式站用 WP Fastest Cache；其他快取外掛可自行接 ur_laws_bundle_imported。
+	 */
+	public static function purge_page_cache() {
+		do_action( 'wpfc_clear_all_cache' ); // WP Fastest Cache 提供的清除動作；沒裝時無作用。
 	}
 
 	/**
