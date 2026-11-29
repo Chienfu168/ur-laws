@@ -1,7 +1,7 @@
 {
  "source": "https://law.moj.gov.tw/api",
  "license": "政府資料開放授權條款第 1 版",
- "fetched_at": "2026-11-29T23:47:36Z",
+ "fetched_at": "2026-11-29T23:49:56Z",
  "datasets": {
   "law": {
    "update_date": "2026-11-20",
@@ -13,6 +13,24 @@
   }
  },
  "laws": [
+  {
+   "pcode": "D0000236",
+   "name": "各級都市更新及爭議處理審議會設置辦法",
+   "level": "命令",
+   "modified_date": "2019-05-14",
+   "abolished": false,
+   "article_count": 15,
+   "effective_date": "2019-05-14"
+  },
+  {
+   "pcode": "D0070001",
+   "name": "都市計畫法",
+   "level": "法律",
+   "modified_date": "2021-05-26",
+   "abolished": false,
+   "article_count": 92,
+   "effective_date": "2021-05-26"
+  },
   {
    "pcode": "D0070008",
    "name": "都市更新條例",
@@ -30,6 +48,222 @@
    "abolished": false,
    "article_count": 49,
    "effective_date": "2019-05-15"
+  },
+  {
+   "pcode": "D0070024",
+   "name": "都市更新會設立管理及解散辦法",
+   "level": "命令",
+   "modified_date": "2019-05-16",
+   "abolished": false,
+   "article_count": 36,
+   "effective_date": "2019-05-16"
+  },
+  {
+   "pcode": "D0070025",
+   "name": "都市更新權利變換實施辦法",
+   "level": "命令",
+   "modified_date": "2019-06-17",
+   "abolished": false,
+   "article_count": 33,
+   "effective_date": "2019-06-17"
+  },
+  {
+   "pcode": "D0070026",
+   "name": "都市更新事業接管辦法",
+   "level": "命令",
+   "modified_date": "2019-05-27",
+   "abolished": false,
+   "article_count": 13,
+   "effective_date": "2019-05-27"
+  },
+  {
+   "pcode": "D0070027",
+   "name": "都市更新建築容積獎勵辦法",
+   "level": "命令",
+   "modified_date": "2025-01-13",
+   "abolished": false,
+   "article_count": 21,
+   "effective_date": "2025-01-13"
+  },
+  {
+   "pcode": "D0070028",
+   "name": "都市計畫容積移轉實施辦法",
+   "level": "命令",
+   "modified_date": "2014-08-04",
+   "abolished": false,
+   "article_count": 22,
+   "effective_date": "2014-08-04"
+  },
+  {
+   "pcode": "D0070189",
+   "name": "中央都市更新基金收支保管及運用辦法",
+   "level": "命令",
+   "modified_date": "2018-03-14",
+   "abolished": false,
+   "article_count": 16,
+   "effective_date": "2018-03-14"
+  },
+  {
+   "pcode": "D0070249",
+   "name": "都市危險及老舊建築物加速重建條例",
+   "level": "法律",
+   "modified_date": "2023-12-06",
+   "abolished": false,
+   "article_count": 15,
+   "effective_date": "2023-12-06"
+  },
+  {
+   "pcode": "D0070256",
+   "name": "都市危險及老舊建築物加速重建條例施行細則",
+   "level": "命令",
+   "modified_date": "2017-08-01",
+   "abolished": false,
+   "article_count": 12,
+   "effective_date": "2017-08-01"
+  },
+  {
+   "pcode": "D0070258",
+   "name": "都市危險及老舊建築物建築容積獎勵辦法",
+   "level": "命令",
+   "modified_date": "2025-03-04",
+   "abolished": false,
+   "article_count": 15,
+   "effective_date": "2025-03-04"
+  },
+  {
+   "pcode": "D0070259",
+   "name": "都市危險及老舊建築物結構安全性能評估辦法",
+   "level": "命令",
+   "modified_date": "2018-10-11",
+   "abolished": false,
+   "article_count": 15,
+   "effective_date": "2018-10-11"
+  },
+  {
+   "pcode": "D0070266",
+   "name": "國家住宅及都市更新中心設置條例",
+   "level": "法律",
+   "modified_date": "2018-02-14",
+   "abolished": false,
+   "article_count": 34,
+   "effective_date": null
+  },
+  {
+   "pcode": "D0070268",
+   "name": "國家住宅及都市更新中心董事長董事監事遴聘辦法",
+   "level": "命令",
+   "modified_date": "2024-04-18",
+   "abolished": false,
+   "article_count": 9,
+   "effective_date": null
+  },
+  {
+   "pcode": "D0070269",
+   "name": "國家住宅及都市更新中心董事監事利益迴避準則",
+   "level": "命令",
+   "modified_date": "2018-07-31",
+   "abolished": false,
+   "article_count": 8,
+   "effective_date": null
+  },
+  {
+   "pcode": "D0070270",
+   "name": "國家住宅及都市更新中心績效評鑑辦法",
+   "level": "命令",
+   "modified_date": "2018-07-31",
+   "abolished": false,
+   "article_count": 10,
+   "effective_date": null
+  },
+  {
+   "pcode": "D0070271",
+   "name": "國家住宅及都市更新中心公有不動產管理使用收益辦法",
+   "level": "命令",
+   "modified_date": "2018-07-31",
+   "abolished": false,
+   "article_count": 9,
+   "effective_date": null
+  },
+  {
+   "pcode": "D0070272",
+   "name": "國家住宅及都市更新中心申請戶籍及土地登記資料辦法",
+   "level": "命令",
+   "modified_date": "2024-05-22",
+   "abolished": false,
+   "article_count": 7,
+   "effective_date": "2024-05-22"
+  },
+  {
+   "pcode": "D0070281",
+   "name": "都市更新公開評選申請及審核程序異議申訴處理規則",
+   "level": "命令",
+   "modified_date": "2019-06-17",
+   "abolished": false,
+   "article_count": 20,
+   "effective_date": "2019-06-17"
+  },
+  {
+   "pcode": "D0070282",
+   "name": "都市更新事業實施者公開評選辦法",
+   "level": "命令",
+   "modified_date": "2019-06-17",
+   "abolished": false,
+   "article_count": 15,
+   "effective_date": "2019-06-17"
+  },
+  {
+   "pcode": "D0070283",
+   "name": "公開評選都市更新事業實施者評選會組織辦法",
+   "level": "命令",
+   "modified_date": "2019-06-17",
+   "abolished": false,
+   "article_count": 19,
+   "effective_date": "2019-06-17"
+  },
+  {
+   "pcode": "D0070284",
+   "name": "各級都市更新公開評選申訴審議會組織辦法",
+   "level": "命令",
+   "modified_date": "2019-06-25",
+   "abolished": false,
+   "article_count": 15,
+   "effective_date": "2019-06-25"
+  },
+  {
+   "pcode": "D0070285",
+   "name": "都市更新公開評選申訴審議收費辦法",
+   "level": "命令",
+   "modified_date": "2019-07-09",
+   "abolished": false,
+   "article_count": 7,
+   "effective_date": "2019-07-09"
+  },
+  {
+   "pcode": "D0070298",
+   "name": "都市更新耐震能力不足建築物而有明顯危害公共安全認定辦法",
+   "level": "命令",
+   "modified_date": "2021-11-17",
+   "abolished": false,
+   "article_count": 4,
+   "effective_date": "2021-11-17"
+  },
+  {
+   "pcode": "G0370025",
+   "name": "國有房地參與都市危險及老舊建築物加速重建作業辦法",
+   "level": "命令",
+   "modified_date": "2024-12-04",
+   "abolished": false,
+   "article_count": 12,
+   "effective_date": "2024-12-04"
+  },
+  {
+   "pcode": "J0040041",
+   "name": "股份有限公司組織之都市更新事業機構及協助實施者投資於都市更新地區適用投資抵減辦法",
+   "level": "命令",
+   "modified_date": "2019-10-28",
+   "abolished": false,
+   "article_count": 8,
+   "effective_date": "2019-10-28"
   }
  ]
 }
