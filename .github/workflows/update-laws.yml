@@ -1,0 +1,77 @@
+# 每月下載全國法規資料庫開放資料，篩出收錄清單裡的法規，有修正就開 PR 給本人審核。
+#
+#   排程／手動執行（main）：法規檔有變動 → 推到 laws/update 分支並開（或更新）PR，PR 內文是需要人工確認的項目。
+#   推到 ccr-* 測試分支：直接把結果提交回該分支，用來驗證從 GitHub 機房抓得到資料、解析正確。
+#
+# 開 PR 需要在 Settings → Actions → General 勾選「Allow GitHub Actions to create and approve pull requests」。
+name: 更新法規資料
+
+on:
+  schedule:
+    - cron: '17 3 2 * *'   # 每月 2 日 03:17 UTC（台灣 11:17）；法務部約每月 20 日前後更新
+  workflow_dispatch:
+  push:
+    branches: ['ccr-**']
+    paths: ['scripts/**', 'laws.json', '.github/workflows/update-laws.yml']
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: update-laws
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: 單元測試
+        run: python -m unittest discover -s scripts -p 'test_*.py' -v
+
+      - name: 下載並篩選法規
+        run: python scripts/update_laws.py
+
+      - name: 摘要
+        if: always()
+        run: test -f data/review.md && cat data/review.md >> "$GITHUB_STEP_SUMMARY" || true
+
+      - name: 測試分支：把結果提交回分支
+        if: github.event_name == 'push'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data
+          if git diff --cached --quiet; then echo "沒有變動"; exit 0; fi
+          git commit -m "法規資料：自動更新（$(date -u +%Y-%m-%d)）"
+          git push
+
+      - name: 排程：有修正就開 PR
+        if: github.event_name != 'push'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          # 只看各法規檔；index.json 與 review.md 每月都會因資料日期而變，不算修正
+          if git diff --quiet -- 'data/*.json' ':!data/index.json' && [ -z "$(git ls-files --others --exclude-standard data)" ]; then
+            echo "法規沒有修正，不開 PR"; exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          BR=laws/update
+          git checkout -B "$BR"
+          git add data
+          git commit -m "法規資料更新（$(date -u +%Y-%m-%d)）"
+          git push -f origin "$BR"
+          if gh pr view "$BR" --json state -q .state 2>/dev/null | grep -q OPEN; then
+            gh pr edit "$BR" --body-file data/review.md
+          else
+            gh pr create --base "${{ github.event.repository.default_branch }}" --head "$BR" \
+              --title "法規資料更新（$(date -u +%Y-%m-%d)）" --body-file data/review.md
+          fi

@@ -2,7 +2,25 @@
 
 都市更新相關法規的收錄、版本與查閱。WordPress 外掛。
 
-狀態：**只有這份 README 與前期查證紀錄。沒有程式碼，也還沒決定要不要現在做。**
+狀態：**可行性測試中（2026-11-30）。** 決定改放在 GitHub：由 GitHub Actions 每月下載法規、篩出收錄清單、
+輸出成 JSON 存在本儲存庫，有修正就開 PR 給本人審核；都更共進（ur-promoter-app）再從這裡讀取。
+原本規劃的 WordPress 外掛不做。
+
+## 怎麼運作
+
+| 檔案 | 用途 |
+| --- | --- |
+| `laws.json` | 收錄清單（pcode＋法律／命令），本人增刪 |
+| `scripts/update_laws.py` | 下載、篩選、正規化；民國國字日期轉西元；判斷施行日期，判斷不了的列入待確認 |
+| `data/<pcode>.json` | 每部法規一個檔：基本資料、施行日期、沿革（逐筆附西元日期）、章節與條文 |
+| `data/index.json` | 收錄清單摘要與資料日期 |
+| `data/review.md` | 需要人工確認的項目（PR 內文就是這份） |
+| `.github/workflows/update-laws.yml` | 每月 2 日自動執行；法規有修正才開 PR |
+
+- **資料來源**：全國法規資料庫 OpenAPI（`law.moj.gov.tw/api/ch/law/json`、`/api/ch/order/json`），內容與資料集 18289／18290 相同。
+  資料開放平臺登記的 `sendlaw.moj.gov.tw` 從國外機房連線會被重置，所以不用。
+- **歷史版本**：開放資料只有現行版本；每月的結果都進 git，從第一次匯入起，哪一條哪天改了什麼都查得到。
+- 本機執行：`python scripts/update_laws.py`（Python 3.9 以上，不需要額外套件）。
 
 ## 這是三個產品裡的「查」
 

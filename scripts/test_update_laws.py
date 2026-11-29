@@ -1,0 +1,80 @@
+import os
+import sys
+import unittest
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import update_laws as u  # noqa: E402
+
+
+class CnNumberTest(unittest.TestCase):
+    def test_numbers(self):
+        for s, n in [('八十七', 87), ('一百零八', 108), ('一百十三', 113), ('十一', 11), ('二十', 20), ('三十一', 31), ('九', 9), ('一百', 100)]:
+            self.assertEqual(u.cn_number(s), n, s)
+        self.assertEqual(u.cn_number('一百一十三'), 113)
+        self.assertEqual(u.cn_number('甲'), -1)
+
+
+class RocDateTest(unittest.TestCase):
+    def test_dates(self):
+        self.assertEqual(u.roc_date('13. 中華民國一百十三年十一月十三日總統令修正公布第 65 條'), '2024-11-13')
+        self.assertEqual(u.roc_date('中華民國八十七年十一月十一日'), '1998-11-11')
+        self.assertEqual(u.roc_date('中華民國一百零八年一月三十日'), '2019-01-30')
+        self.assertIsNone(u.roc_date('沒有日期'))
+        self.assertIsNone(u.roc_date('中華民國一百十三年二月三十日'))  # 不存在的日期
+
+
+class HistoriesTest(unittest.TestCase):
+    RAW = ('1.中華民國八十七年十一月十一日總統（87）華總（一）義字第 8700232\r\n  460 號令制定公布全文 62 條\r\n'
+           '10. 中華民國一百零八年一月三十日總統華總一義字第 10800010381  號\r\n    令修正公布全文 88 條；並自公布日施行\r\n'
+           '11. 某次修正（缺日期）')
+
+    def test_split_and_join_wrapped_lines(self):
+        h = u.parse_histories(self.RAW)
+        self.assertEqual([x['seq'] for x in h], [1, 10, 11])
+        self.assertEqual(h[0]['date'], '1998-11-11')
+        self.assertIn('8700232460 號令制定公布全文 62 條', h[0]['text'])
+        self.assertEqual(h[1]['date'], '2019-01-30')
+        self.assertTrue(h[2]['needs_review'])
+
+
+class EffectiveTest(unittest.TestCase):
+    def arts(self, last):
+        return [{'type': 'article', 'content': '一'}, {'type': 'article', 'content': last}]
+
+    def test_from_promulgation(self):
+        hist = [{'date': '2019-01-30'}, {'date': '2024-11-13'}]
+        e = u.resolve_effective({'LawEffectiveDate': '', 'LawEffectiveNote': ''}, hist, self.arts('本條例自公布日施行。'))
+        self.assertEqual(e['date'], '2024-11-13')
+        self.assertFalse(e['needs_review'])
+
+    def test_order_uses_fabu(self):
+        e = u.resolve_effective({'LawEffectiveDate': '', 'LawEffectiveNote': ''}, [{'date': '2019-05-15'}], self.arts('本細則自發布日施行。'))
+        self.assertEqual(e['date'], '2019-05-15')
+
+    def test_partial_effect_needs_review(self):
+        e = u.resolve_effective({'LawEffectiveDate': '', 'LawEffectiveNote': '除第 4 條…定自 115.6.30 施行'}, [{'date': '2024-01-01'}], self.arts('自公布日施行'))
+        self.assertTrue(e['needs_review'])
+
+    def test_explicit_date(self):
+        e = u.resolve_effective({'LawEffectiveDate': '20250113', 'LawEffectiveNote': ''}, [], self.arts('x'))
+        self.assertEqual(e['date'], '2025-01-13')
+        self.assertFalse(e['needs_review'])
+
+    def test_unknown(self):
+        e = u.resolve_effective({'LawEffectiveDate': '', 'LawEffectiveNote': ''}, [{'date': '2024-01-01'}], self.arts('本細則施行日期由主管機關定之。'))
+        self.assertTrue(e['needs_review'])
+
+
+class ArticlesTest(unittest.TestCase):
+    def test_chapter_and_article_numbers(self):
+        a = u.normalize_articles([
+            {'ArticleType': 'C', 'ArticleNo': '', 'ArticleContent': '   第 一 章 總則'},
+            {'ArticleType': 'A', 'ArticleNo': '第 22-1 條', 'ArticleContent': '甲\r\n乙'},
+        ])
+        self.assertEqual(a[0], {'type': 'chapter', 'no': '', 'label': '第 一 章 總則', 'content': ''})
+        self.assertEqual(a[1]['no'], '22-1')
+        self.assertEqual(a[1]['content'], '甲\n乙')
+
+
+if __name__ == '__main__':
+    unittest.main()
