@@ -60,6 +60,17 @@ class EffectiveTest(unittest.TestCase):
         self.assertEqual(e['date'], '2025-01-13')
         self.assertFalse(e['needs_review'])
 
+    def test_date_from_history_decree(self):
+        hist = [{'date': '2018-02-14', 'text': '中華民國一百零七年二月十四日總統令制定公布全文 34 條；施行日期，由行政院定之中華民國一百零七年七月三十一日行政院院授人組字第 10700473981號令發布定自一百零七年八月一日施行'}]
+        e = u.resolve_effective({'LawEffectiveDate': '', 'LawEffectiveNote': ''}, hist, self.arts('本條例施行日期，由行政院定之。'))
+        self.assertEqual(e['date'], '2018-08-01')
+        self.assertFalse(e['needs_review'])
+
+    def test_date_from_parent_law_note(self):
+        hist = [{'date': '2018-07-31', 'text': '中華民國一百零七年七月三十一日內政部令訂定發布全文 8 條；並自國家住宅及都市更新中心設置條例施行之日（一百零七年八月一日）施行'}]
+        e = u.resolve_effective({'LawEffectiveDate': '', 'LawEffectiveNote': ''}, hist, self.arts('本準則自本條例施行之日施行。'))
+        self.assertEqual(e['date'], '2018-08-01')
+
     def test_unknown(self):
         e = u.resolve_effective({'LawEffectiveDate': '', 'LawEffectiveNote': ''}, [{'date': '2024-01-01'}], self.arts('本細則施行日期由主管機關定之。'))
         self.assertTrue(e['needs_review'])

@@ -107,9 +107,18 @@ def resolve_effective(law: dict, histories: list, articles: list) -> dict:
     last = next((a['content'] for a in reversed(articles) if a['type'] == 'article'), '')
     if note:
         return {'date': None, 'basis': '生效內容（自由文字，需人工判讀）', 'note': note, 'needs_review': True}
-    # 法律用「公布」、命令用「發布」
+    # 法律用「公布」、命令用「發布」；施行日期指現行條文開始施行的日子，所以取最近一次
     if re.search(r'自(公布|發布)日施行', last) and latest:
         return {'date': latest, 'basis': '最後一條「自公布／發布日施行」，取最近一次公布或發布日', 'note': '', 'needs_review': False}
+    # 「施行日期由行政院定之」這類法規，沿革裡常寫著實際日期：
+    #   「…行政院…令發布定自一百零七年八月一日施行」（母法）
+    #   「…並自○○條例施行之日（一百零七年八月一日）施行」（子法）
+    # 取最早一筆沿革裡的這個日期（法規最初的施行日）。
+    for h in histories:
+        m = re.search(r'(?:定自|施行之日（)(?:中華民國)?([〇零○一二三四五六七八九十百]+年[〇零○一二三四五六七八九十]+月[〇零○一二三四五六七八九十]+日)', h.get('text', ''))
+        d = roc_date('中華民國' + m.group(1)) if m else None
+        if d:
+            return {'date': d, 'basis': '沿革記載的施行日期（行政院令或母法施行日）', 'note': '', 'needs_review': False}
     return {'date': None, 'basis': '無法自動判斷', 'note': _flat(last)[:200], 'needs_review': True}
 
 
