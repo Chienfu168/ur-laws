@@ -10,10 +10,10 @@
  "abolished": false,
  "abandon_note": "",
  "effective": {
-  "date": null,
-  "basis": "無法自動判斷",
-  "note": "本辦法自本條例施行之日施行。",
-  "needs_review": true
+  "date": "2018-08-01",
+  "basis": "沿革記載的施行日期（行政院令或母法施行日）",
+  "note": "",
+  "needs_review": false
  },
  "histories": [
   {
