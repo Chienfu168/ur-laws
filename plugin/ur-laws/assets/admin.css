@@ -52,3 +52,29 @@
 .ur-laws .ur-laws-revisions td:last-child {
 	white-space: normal;
 }
+/* M4 */
+.ur-laws .ur-laws-filter { margin: 12px 0; }
+.ur-laws .ur-laws-filter select, .ur-laws .ur-laws-filter input[type=search] { vertical-align: middle; }
+.ur-laws .ur-laws-wrap { white-space: normal !important; min-width: 12em; }
+.ur-laws .ur-laws-key { font-size: 13px; vertical-align: middle; }
+.ur-laws .ur-laws-badge { display: inline-block; padding: 1px 8px; border-radius: 10px; font-size: 12px; line-height: 18px; background: #f0f0f1; color: #50575e; }
+.ur-laws .ur-laws-badge.ok { background: #edfaef; color: #00701a; }
+.ur-laws .ur-laws-badge.warn { background: #fcf9e8; color: #8a6d00; border: 1px solid #f0c33c; }
+.ur-laws .ur-laws-badge.muted { background: #f0f0f1; color: #50575e; }
+.ur-laws .ur-laws-muted { color: #646970; }
+.ur-laws tr.ur-laws-current td { background: #f6fbf7; }
+.ur-laws .ur-laws-inline-form { display: inline-block; margin: 0 4px; }
+.ur-laws .ur-laws-actions form { display: inline-block; }
+.ur-laws .ur-laws-details { margin: 12px 0; }
+.ur-laws .ur-laws-details summary { cursor: pointer; font-weight: 600; }
+.ur-laws .ur-laws-columns { display: grid; grid-template-columns: minmax(320px, 2fr) 3fr; gap: 24px; align-items: start; }
+@media (max-width: 1100px) { .ur-laws .ur-laws-columns { grid-template-columns: 1fr; } }
+.ur-laws .ur-laws-kv th { width: 9em; white-space: nowrap; }
+.ur-laws .ur-laws-kv td { white-space: normal; }
+.ur-laws .ur-laws-pre { white-space: pre-wrap !important; }
+.ur-laws .ur-laws-review { background: #fff; border: 1px solid #c3c4c7; padding: 4px 16px 12px; margin: 12px 0; }
+.ur-laws .ur-laws-articles { background: #fff; border: 1px solid #c3c4c7; padding: 8px 16px; max-height: 75vh; overflow: auto; }
+.ur-laws .ur-laws-articles h3 { margin: 16px 0 6px; font-size: 14px; }
+.ur-laws .ur-laws-article { display: grid; grid-template-columns: 6.5em 1fr; gap: 8px; padding: 6px 0; border-bottom: 1px solid #f0f0f1; }
+.ur-laws .ur-laws-article .no { font-weight: 600; color: #1d2327; }
+.ur-laws .ur-laws-article.deleted .text { color: #8c8f94; }

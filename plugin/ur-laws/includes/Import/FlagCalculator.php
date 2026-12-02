@@ -47,7 +47,7 @@ class FlagCalculator {
 			);
 		}
 
-		$rows = $wpdb->get_results( "SELECT v.id, v.doc_id, v.version_key, d.doc_key FROM {$ver} v JOIN {$doc} d ON d.id = v.doc_id WHERE v.reviewed_hash IS NOT NULL AND v.reviewed_hash <> v.content_hash" );
+		$rows = $wpdb->get_results( "SELECT v.id, v.doc_id, v.version_key, d.doc_key FROM {$ver} v JOIN {$doc} d ON d.id = v.doc_id WHERE d.shape = 'statute' AND v.reviewed_hash IS NOT NULL AND v.reviewed_hash <> v.content_hash" );
 		foreach ( $rows as $r ) {
 			$want[ "review_stale:version:{$r->id}" ] = array(
 				'flag'        => 'review_stale',
