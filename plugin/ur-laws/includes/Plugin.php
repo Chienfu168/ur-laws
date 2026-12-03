@@ -28,6 +28,10 @@ class Plugin {
 		add_action( 'rest_api_init', array( '\UrLaws\Rest\Routes', 'register' ) );
 		add_action( 'ur_laws_bundle_imported', array( __CLASS__, 'purge_page_cache' ) );
 
+		Front\Router::register();
+		Front\Sitemap::register();
+		Front\Shortcodes::register();
+
 		if ( is_admin() ) {
 			Admin\Menu::register();
 		}
@@ -39,7 +43,7 @@ class Plugin {
 		// 在 init 註冊（不是 admin_init），讓任何地方寫入設定都會經過驗證：後台、REST、WP-CLI。
 		Settings::register();
 
-		// 網址前綴改變或剛啟用時重建網址規則（M5 加上前台路由後才有實際規則）。
+		// 網址前綴改變或剛啟用時重建網址規則（前台規則在 init 優先序 5 已註冊）。
 		if ( get_option( 'ur_laws_flush_rewrite' ) ) {
 			delete_option( 'ur_laws_flush_rewrite' );
 			flush_rewrite_rules( false );

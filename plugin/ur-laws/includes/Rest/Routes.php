@@ -2,7 +2,8 @@
 /**
  * REST API：/wp-json/ur-laws/v1
  *
- * M1：/status、/whitelist；M2：/bundle、/hashes。其餘端點依里程碑加入（見 docs/架構與功能規格.md 第六節）。
+ * 管理：/status、/bundle、/hashes；公開查詢：/whitelist、/docs、/doc/{key}、/article/{key}/{no}?date=、/search?q=
+ * （見 docs/架構與功能規格.md 第六節）。公開端點可在設定關閉。
  *
  * @package UrLaws
  */
@@ -61,6 +62,56 @@ class Routes {
 				'methods'             => 'GET',
 				'callback'            => array( __CLASS__, 'hashes' ),
 				'permission_callback' => array( __CLASS__, 'can_upload' ),
+			)
+		);
+
+		$public = array( __CLASS__, 'public_allowed' );
+		register_rest_route(
+			self::NS,
+			'/docs',
+			array(
+				'methods'             => 'GET',
+				'callback'            => array( '\UrLaws\Rest\PublicApi', 'docs' ),
+				'permission_callback' => $public,
+			)
+		);
+		register_rest_route(
+			self::NS,
+			'/doc/(?P<key>[A-Za-z0-9][A-Za-z0-9:_\-]{1,63})',
+			array(
+				'methods'             => 'GET',
+				'callback'            => array( '\UrLaws\Rest\PublicApi', 'doc' ),
+				'permission_callback' => $public,
+			)
+		);
+		register_rest_route(
+			self::NS,
+			'/article/(?P<key>[A-Za-z0-9][A-Za-z0-9:_\-]{1,63})/(?P<no>[0-9]+(?:-[0-9]+)?)',
+			array(
+				'methods'             => 'GET',
+				'callback'            => array( '\UrLaws\Rest\PublicApi', 'article' ),
+				'permission_callback' => $public,
+				'args'                => array(
+					'date' => array(
+						'type'    => 'string',
+						'pattern' => '^\\d{4}-\\d{2}-\\d{2}$',
+					),
+				),
+			)
+		);
+		register_rest_route(
+			self::NS,
+			'/search',
+			array(
+				'methods'             => 'GET',
+				'callback'            => array( '\UrLaws\Rest\PublicApi', 'search' ),
+				'permission_callback' => $public,
+				'args'                => array(
+					'q' => array(
+						'type'     => 'string',
+						'required' => true,
+					),
+				),
 			)
 		);
 
