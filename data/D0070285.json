@@ -1,0 +1,73 @@
+{
+ "pcode": "D0070285",
+ "name": "都市更新公開評選申訴審議收費辦法",
+ "level": "命令",
+ "dataset": "order",
+ "category": "行政＞內政部＞國土管理目",
+ "url": "https://law.moj.gov.tw/LawClass/LawAll.aspx?pcode=D0070285",
+ "english_name": "",
+ "modified_date": "2019-07-09",
+ "abolished": false,
+ "abandon_note": "",
+ "effective": {
+  "date": "2019-07-11",
+  "basis": "最後一條「自公布／發布日施行」：公布（發布）日 2019-07-09 起算第三日（中央法規標準法第 13 條）",
+  "note": "",
+  "needs_review": false
+ },
+ "histories": [
+  {
+   "seq": 1,
+   "date": "2019-07-09",
+   "text": "中華民國一百零八年七月九日內政部台內營字第 1080811491 號令訂定發布全文 7  條；並自發布日施行",
+   "needs_review": false
+  }
+ ],
+ "foreword": "",
+ "attachments": [],
+ "article_count": 7,
+ "articles": [
+  {
+   "type": "article",
+   "no": "1",
+   "label": "第 1 條",
+   "content": "本辦法依都市更新條例第十八條第四項規定訂定之。"
+  },
+  {
+   "type": "article",
+   "no": "2",
+   "label": "第 2 條",
+   "content": "申訴人提出申訴，應繳納審議費。\n申訴人未繳納審議費者，應通知限期補繳；屆期未繳納者，不受理其申訴。"
+  },
+  {
+   "type": "article",
+   "no": "3",
+   "label": "第 3 條",
+   "content": "每一申訴事件審議費為新臺幣十萬元，由申訴人以現金、公庫支票、郵政匯票、金融機構簽發之即期本票、支票或保付支票繳納。"
+  },
+  {
+   "type": "article",
+   "no": "4",
+   "label": "第 4 條",
+   "content": "申訴事件經各級主管機關認定不予受理者，不適用前條規定。但已通知預審會議期日者，審議費為新臺幣二萬五千元。"
+  },
+  {
+   "type": "article",
+   "no": "5",
+   "label": "第 5 條",
+   "content": "都市更新公開評選申訴審議會決議就申訴事件辦理鑑定者，應通知申訴人限期繳納鑑定費及其他必要之費用。"
+  },
+  {
+   "type": "article",
+   "no": "6",
+   "label": "第 6 條",
+   "content": "申訴人撤回申訴者，已繳納之審議費不予退還。\n前條申訴人已繳納而尚未發生之鑑定費及其他必要之費用，應予無息退還。"
+  },
+  {
+   "type": "article",
+   "no": "7",
+   "label": "第 7 條",
+   "content": "本辦法自發布日施行。"
+  }
+ ]
+}

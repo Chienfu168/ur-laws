@@ -35,22 +35,28 @@ jobs:
       - uses: actions/checkout@v4
 
       - name: 檢查設定
+        id: cfg
         run: |
           if [ -z "$SITE" ] || [ -z "$UR_LAWS_KEY" ]; then
-            echo "::error::請先設定 Variable UR_LAWS_SITE 與 Secret UR_LAWS_KEY"
-            exit 1
+            echo "::warning::尚未設定 Variable UR_LAWS_SITE 與 Secret UR_LAWS_KEY（外掛裝上正式站後再設定），本次略過。"
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "ready=true" >> "$GITHUB_OUTPUT"
           fi
 
       - name: 單元測試
+        if: steps.cfg.outputs.ready == 'true'
         run: php tools/bin/ur-laws test
 
       - name: 下載法務部資料（用來比對現行版）
+        if: steps.cfg.outputs.ready == 'true'
         run: php tools/bin/ur-laws fetch --out build/moj
 
       - name: 讀臺北市歷史版本
         id: history
         env:
           ONLY: ${{ inputs.only }}
+        if: steps.cfg.outputs.ready == 'true'
         run: |
           php tools/bin/ur-laws history --site "$SITE" \
             --law build/moj/ChLaw.json.zip --order build/moj/ChOrder.json.zip \
@@ -58,13 +64,13 @@ jobs:
             ${ONLY:+--only "$ONLY"}
 
       - name: 上傳到網站
-        if: steps.history.outputs.bundles != '0'
+        if: steps.cfg.outputs.ready == 'true' && steps.history.outputs.bundles != '0'
         run: |
           php tools/bin/ur-laws upload --site "$SITE" \
             ${{ inputs.dry_run && '--dry-run' || '' }} build/history/*.json
 
       - name: 保存資料包
-        if: always()
+        if: steps.cfg.outputs.ready == 'true' && always()
         uses: actions/upload-artifact@v4
         with:
           name: history-${{ github.run_id }}

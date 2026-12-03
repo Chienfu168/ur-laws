@@ -79,6 +79,11 @@ class MojHistory {
 			$valid_from = RocDate::first( $m[1] );
 			$basis      = 'history_explicit_date';
 		}
+		// 1b. 「並自○○條例施行之日（一百零七年八月一日）施行」：子法跟著母法施行
+		if ( null === $valid_from && ! $partial && preg_match( '/施行之日[（(]((?:中華)?(?:民國)?' . RocDate::NUM . '年' . RocDate::NUM . '月' . RocDate::NUM . '日)[）)]施行/u', $last, $m ) ) {
+			$valid_from = RocDate::first( $m[1] );
+			$basis      = 'history_explicit_date';
+		}
 		// 2. 法務部「生效日期」欄位（99991231 表示未定）
 		if ( null === $valid_from && $eff_field && '9999-12-31' !== $eff_field ) {
 			$valid_from = $eff_field;

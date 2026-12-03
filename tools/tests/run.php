@@ -146,6 +146,16 @@ eq( 'low', $r['promulgated_confidence'], '日期不一致 → low' );
 $r = MojHistory::infer( array( 'LawModifiedDate' => '20200101', 'LawHistories' => '' ) );
 eq( 'fail', $r['promulgated_confidence'], '沒有沿革 → fail' );
 
+// 子法「自○○條例施行之日（日期）施行」
+$r = MojHistory::infer(
+	array(
+		'LawModifiedDate' => '20180731',
+		'LawHistories'    => "1.中華民國一百零七年七月三十一日內政部台內營字第 1070811249 號令訂定\r\n  發布全文 9 條；並自國家住宅及都市更新中心設置條例施行之日（一\r\n  百零七年八月一日）施行",
+		'LawArticles'     => array( array( 'ArticleType' => 'A', 'ArticleContent' => '本辦法自本條例施行之日施行。' ) ),
+	)
+);
+eq( '2018-08-01', $r['valid_from'], '子法隨母法施行日' );
+
 // 中央法規標準法（59.8.31）之前的版本不套用「第三日」規則
 $r = MojHistory::infer(
 	array(

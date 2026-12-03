@@ -1,8 +1,36 @@
 # 都更大全（ur-laws）
 
-都市更新相關法規的收錄、版本與查閱。WordPress 外掛。
+都市更新相關法規的收錄、版本與查閱。
 
-狀態：**2026-11-23 決定動工第一版**（中央現行法規＋歷史版本、後台可編輯、GitHub Actions 匯入）。規格見 [docs/架構與功能規格.md](docs/架構與功能規格.md)。
+狀態（2026-12-03）：**兩套並存，各有用途。**
+
+| | 法規 JSON（`scripts/`、`data/<pcode>.json`） | WordPress 外掛（`plugin/ur-laws/`、`tools/`） |
+| --- | --- | --- |
+| 給誰用 | 都更共進（ur-promoter-app）直接讀 repo 裡的 JSON | www.fudawang.com 的讀者、後台核對者；都更試算與 AI 助理透過 API |
+| 怎麼更新 | GitHub Actions 每月抓法務部，有修正就開 PR 給本人審 | GitHub Actions 每週抓法務部，產生資料包上傳網站 |
+| 歷史版本 | 從第一次抓取起靠 git 累積 | 已從臺北市法規查詢系統補齊（都更條例 87 年起 13 版） |
+| 人工核對 | PR 審核 `data/review.md` | 後台逐版核對公布日、施行日，留修改紀錄 |
+| 規格 | 本頁下方「怎麼運作」 | [docs/架構與功能規格.md](docs/架構與功能規格.md)、[plugin/README.md](plugin/README.md)、[docs/API說明.md](docs/API說明.md) |
+
+兩邊都從全國法規資料庫 OpenAPI 抓同一份資料，**施行日的算法一致**：「自公布（發布）日施行」依中央法規標準法第 13 條，
+自公布日起算至第三日起生效（例：都更條例 113-11-13 公布 → 113-11-15 施行）。
+之後可以考慮讓外掛改讀 `data/*.json`，只抓一次。
+
+## 怎麼運作
+
+| 檔案 | 用途 |
+| --- | --- |
+| `laws.json` | 收錄清單（pcode＋法律／命令），本人增刪 |
+| `scripts/update_laws.py` | 下載、篩選、正規化；民國國字日期轉西元；判斷施行日期，判斷不了的列入待確認 |
+| `data/<pcode>.json` | 每部法規一個檔：基本資料、施行日期、沿革（逐筆附西元日期）、章節與條文 |
+| `data/index.json` | 收錄清單摘要與資料日期 |
+| `data/review.md` | 需要人工確認的項目（PR 內文就是這份） |
+| `.github/workflows/update-laws.yml` | 每月 2 日自動執行；法規有修正才開 PR |
+
+- **資料來源**：全國法規資料庫 OpenAPI（`law.moj.gov.tw/api/ch/law/json`、`/api/ch/order/json`），內容與資料集 18289／18290 相同。
+  資料開放平臺登記的 `sendlaw.moj.gov.tw` 從國外機房連線會被重置，所以不用。
+- **歷史版本**：開放資料只有現行版本；每月的結果都進 git，從第一次匯入起，哪一條哪天改了什麼都查得到。
+- 本機執行：`python scripts/update_laws.py`（Python 3.9 以上，不需要額外套件）。
 
 ## 這是三個產品裡的「查」
 
