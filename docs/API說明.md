@@ -60,4 +60,12 @@
 | `/laws/D0070008/65/` | 現行第 65 條（本條沿革、子法、解釋函） |
 | `/laws/search/?q=容積獎勵` | 搜尋 |
 
-短代碼：`[ur_laws_article key="D0070008" no="65"]`（可加 `date="2018-01-01"`）、`[ur_laws_search]`。
+## 短代碼（放在 WordPress 一般頁面或文章裡）
+
+| 短代碼 | 效果 |
+| --- | --- |
+| `[ur_laws_list]` | 法規清單（法律、法規命令、已廢止）加搜尋框 |
+| `[ur_laws_list level="law" search="no" abolished="no"]` | 只列法律、不顯示搜尋框、不列已廢止 |
+| `[ur_laws_doc key="D0070008"]` | 一部法規的現行全文（附章節目錄；`toc="no"` 不顯示目錄） |
+| `[ur_laws_article key="D0070008" no="65"]` | 引用一條現行條文（可加 `date="2018-01-01"` 引用當時的條文） |
+| `[ur_laws_search]` | 只有搜尋框 |

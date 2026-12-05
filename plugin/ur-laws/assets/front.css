@@ -79,3 +79,6 @@
 	.ur-laws-front .ur-laws-article > .ur-laws-flag, .ur-laws-front .ur-laws-article > .ur-laws-text { grid-column: 1; }
 	.ur-laws-front h1 { font-size: 1.45em; }
 }
+
+/* 短代碼嵌在一般頁面時：不另加外距，沿用頁面寬度 */
+.ur-laws-front.ur-laws-embed { margin: 1em 0; }
