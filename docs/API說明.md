@@ -64,6 +64,7 @@
 
 | 短代碼 | 效果 |
 | --- | --- |
+| `[ur_laws_page]` | **完整「都更法規」頁**：說明、搜尋框（結果顯示在同一頁，附條文摘要）、分組清單（每部附最新修正日期與條數）、資料來源與收錄範圍說明。夾在 `[ur_laws_page]…[/ur_laws_page]` 中間的內容顯示在最下方，可放延伸閱讀連結。屬性：`title`、`intro`、`level`、`abolished="no"`、`notes="no"` |
 | `[ur_laws_list]` | 法規清單（法律、法規命令、已廢止）加搜尋框 |
 | `[ur_laws_list level="law" search="no" abolished="no"]` | 只列法律、不顯示搜尋框、不列已廢止 |
 | `[ur_laws_doc key="D0070008"]` | 一部法規的現行全文（附章節目錄；`toc="no"` 不顯示目錄） |

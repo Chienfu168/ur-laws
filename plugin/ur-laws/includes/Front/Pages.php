@@ -237,6 +237,31 @@ class Pages {
 	}
 
 	/**
+	 * 搜尋結果摘要：以第一個找到的關鍵字為中心截取，關鍵字加上 <mark>。
+	 *
+	 * @return string 已跳脫的 HTML
+	 */
+	public static function excerpt_html( $text, $q, $len = 140 ) {
+		$text  = preg_replace( '/\s+/u', '', (string) $text );
+		$words = array_values( array_filter( preg_split( '/[\s　]+/u', (string) $q ) ) );
+		$pos   = 0;
+		foreach ( $words as $w ) {
+			$p = mb_strpos( $text, $w );
+			if ( false !== $p ) {
+				$pos = $p;
+				break;
+			}
+		}
+		$start = max( 0, $pos - (int) ( $len / 3 ) );
+		$cut   = mb_substr( $text, $start, $len );
+		$html  = ( $start > 0 ? '…' : '' ) . esc_html( $cut ) . ( $start + $len < mb_strlen( $text ) ? '…' : '' );
+		foreach ( $words as $w ) {
+			$html = str_replace( esc_html( $w ), '<mark>' . esc_html( $w ) . '</mark>', $html );
+		}
+		return $html;
+	}
+
+	/**
 	 * 日期顯示：已核對直接顯示；未核對加註設定的文字（預設「施行日未經核對」）。
 	 */
 	public static function date_text( array $dates ) {

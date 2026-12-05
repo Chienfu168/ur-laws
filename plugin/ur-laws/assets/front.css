@@ -82,3 +82,20 @@
 
 /* 短代碼嵌在一般頁面時：不另加外距，沿用頁面寬度 */
 .ur-laws-front.ur-laws-embed { margin: 1em 0; }
+
+/* 卡片式清單（[ur_laws_list]、[ur_laws_page]） */
+.ur-laws-front .ur-laws-group h3 { font-size: 1.15em; margin: 1.4em 0 .5em; }
+.ur-laws-front .ur-laws-cards { list-style: none; margin: 0; padding: 0; border: 1px solid var(--ur-line); border-radius: 8px; overflow: hidden; }
+.ur-laws-front .ur-laws-cards > li { border-top: 1px solid var(--ur-line); margin: 0; }
+.ur-laws-front .ur-laws-cards > li:first-child { border-top: 0; }
+.ur-laws-front .ur-laws-cards > li > a { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 2px 16px; padding: 10px 16px; text-decoration: none; color: inherit; }
+.ur-laws-front .ur-laws-cards > li > a:hover, .ur-laws-front .ur-laws-cards > li > a:focus { background: var(--ur-soft); }
+.ur-laws-front .ur-laws-cards > li > a strong { font-weight: 700; }
+.ur-laws-front .ur-laws-results > li { padding: 10px 16px; }
+.ur-laws-front .ur-laws-results > li > a { display: inline; padding: 0; }
+.ur-laws-front .ur-laws-results p { margin: .3em 0 0; color: var(--ur-muted); font-size: .95em; }
+.ur-laws-front .ur-laws-searchcard { border: 1px solid var(--ur-line); border-radius: 10px; padding: 14px 16px; margin: 16px 0 8px; box-shadow: 0 1px 3px rgba(0, 0, 0, .04); }
+.ur-laws-front .ur-laws-searchcard label { display: block; margin-bottom: 6px; }
+.ur-laws-front .ur-laws-searchcard .ur-laws-search { margin: 0; max-width: none; }
+.ur-laws-front .ur-laws-result-count { margin: 16px 0 8px; }
+.ur-laws-front .ur-laws-extra { margin-top: 24px; }

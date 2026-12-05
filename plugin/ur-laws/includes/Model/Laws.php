@@ -48,7 +48,9 @@ class Laws {
 		if ( ! Settings::get( 'include_abolished' ) ) {
 			$where[] = "d.status = 'active'";
 		}
-		$sql = "SELECT d.id, d.doc_key, d.title, d.level, d.status, d.authority, d.current_version_id, cv.version_key, cv.valid_from, cv.valid_from_status, cv.valid_from_parsed, cv.promulgated_parsed
+		$n   = Schema::table( 'node' );
+		$sql = "SELECT d.id, d.doc_key, d.title, d.level, d.status, d.authority, d.current_version_id, cv.version_key, cv.valid_from, cv.valid_from_status, cv.valid_from_parsed, cv.promulgated_parsed,
+				(SELECT COUNT(*) FROM {$n} an WHERE an.version_id = d.current_version_id AND an.type = 'article' AND an.deleted = 0) AS articles
 			FROM {$d} d LEFT JOIN {$v} cv ON cv.id = d.current_version_id
 			WHERE " . implode( ' AND ', $where ) . " ORDER BY d.status = 'active' DESC, d.level = 'law' DESC, d.doc_key";
 		return $args ? $wpdb->get_results( $wpdb->prepare( $sql, $args ) ) : $wpdb->get_results( $sql ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared

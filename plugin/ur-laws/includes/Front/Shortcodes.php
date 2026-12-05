@@ -3,6 +3,8 @@
  * 短代碼，讓文章、頁面引用條文：
  *
  *   [ur_laws_search]                              搜尋框
+ *   [ur_laws_page]                                完整「都更法規」頁：說明、搜尋（結果顯示在同一頁）、分組清單、資料來源與收錄範圍說明
+ *   [ur_laws_page]…延伸閱讀的連結…[/ur_laws_page]  夾在中間的內容顯示在最下方
  *   [ur_laws_list]                                法規清單（法律、法規命令、已廢止）
  *   [ur_laws_list level="law" search="no"]        只列法律、不顯示搜尋框
  *   [ur_laws_doc key="D0070008"]                  一部法規的現行全文（附章節目錄）
@@ -26,6 +28,7 @@ class Shortcodes {
 		add_shortcode( 'ur_laws_search', array( __CLASS__, 'search' ) );
 		add_shortcode( 'ur_laws_article', array( __CLASS__, 'article' ) );
 		add_shortcode( 'ur_laws_list', array( __CLASS__, 'law_list' ) );
+		add_shortcode( 'ur_laws_page', array( __CLASS__, 'law_page' ) );
 		add_shortcode( 'ur_laws_doc', array( __CLASS__, 'doc' ) );
 	}
 
@@ -91,41 +94,122 @@ class Shortcodes {
 			'ur_laws_list'
 		);
 		self::style();
-		$groups = array(
-			'law'       => '法律',
-			'order'     => '法規命令',
-			'abolished' => '已廢止',
-		);
-		$items  = array();
-		foreach ( Laws::docs( in_array( $atts['level'], array( 'law', 'order' ), true ) ? $atts['level'] : '' ) as $d ) {
-			$g = 'active' !== $d->status ? 'abolished' : $d->level;
-			if ( 'abolished' === $g && 'no' === $atts['abolished'] ) {
-				continue;
-			}
-			$items[ $g ][] = $d;
-		}
 		ob_start();
 		echo '<div class="ur-laws-front ur-laws-embed">';
 		if ( 'no' !== $atts['search'] ) {
 			$ur_q = '';
 			include Router::locate( '_search_form' );
 		}
+		self::render_groups( $atts['level'], 'no' !== $atts['abolished'] );
+		echo '</div>';
+		return ob_get_clean();
+	}
+
+	/**
+	 * 完整「都更法規」頁。屬性：title、intro、level、abolished、notes（yes／no）。
+	 * 搜尋用網址參數 lq，結果顯示在同一頁。
+	 */
+	public static function law_page( $atts, $content = '' ) {
+		$atts = shortcode_atts(
+			array(
+				'title'     => '',
+				'intro'     => '都市更新、危老重建相關的法律與命令全文，可以依條號閱讀，也可以用關鍵字搜尋條文。',
+				'level'     => '',
+				'abolished' => 'yes',
+				'notes'     => 'yes',
+			),
+			$atts,
+			'ur_laws_page'
+		);
+		self::style();
+		$q    = isset( $_GET['lq'] ) ? mb_substr( sanitize_text_field( wp_unslash( $_GET['lq'] ) ), 0, 60 ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+		$here = remove_query_arg( 'lq' );
+		ob_start();
+		echo '<div class="ur-laws-front ur-laws-embed ur-laws-portal">';
+		if ( '' !== $atts['title'] ) {
+			echo '<h2 class="ur-laws-portal-title">' . esc_html( $atts['title'] ) . '</h2>';
+		}
+		if ( '' !== $atts['intro'] ) {
+			echo '<p class="ur-laws-lead">' . esc_html( $atts['intro'] ) . '</p>';
+		}
+		?>
+		<form class="ur-laws-searchcard" role="search" method="get" action="<?php echo esc_url( $here ); ?>">
+			<label for="ur-laws-lq">搜尋條文</label>
+			<div class="ur-laws-search">
+				<input type="search" id="ur-laws-lq" name="lq" value="<?php echo esc_attr( $q ); ?>" placeholder="例如：同意比率、權利變換、容積獎勵（多個關鍵字用空白分開）" maxlength="60">
+				<button type="submit">搜尋</button>
+			</div>
+		</form>
+		<?php
+		if ( '' !== $q ) {
+			$results = Laws::search( $q, 100 );
+			echo '<p class="ur-laws-result-count">「' . esc_html( $q ) . '」找到 ' . esc_html( (string) count( $results ) ) . ( count( $results ) >= 100 ? '+' : '' ) . ' 條　<a href="' . esc_url( $here ) . '">清除搜尋</a></p>';
+			if ( $results ) {
+				echo '<ul class="ur-laws-cards ur-laws-results">';
+				foreach ( $results as $r ) {
+					$label = $r->no_raw ? $r->no_raw : '第 ' . $r->no . ' 條';
+					echo '<li><a href="' . esc_url( Router::article_url( $r->doc_key, $r->no ) ) . '"><strong>' . esc_html( $r->title . ' ' . $label ) . '</strong></a>'
+						. ( 'active' !== $r->status ? ' <span class="ur-laws-badge">已廢止</span>' : '' )
+						. '<p>' . self::excerpt( $r->content, $q ) . '</p></li>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- excerpt_html 已跳脫
+				}
+				echo '</ul>';
+			} else {
+				echo '<p>沒有符合的條文。可以試試較短或不同的關鍵字。</p>';
+			}
+		} else {
+			self::render_groups( $atts['level'], 'no' !== $atts['abolished'] );
+		}
+		if ( 'no' !== $atts['notes'] ) {
+			$stats = \UrLaws\Plugin::stats();
+			echo '<div class="ur-laws-note">';
+			echo '<p>' . esc_html( \UrLaws\Settings::get( 'attribution' ) ) . ( $stats['source_update_date'] ? '資料日期：' . esc_html( $stats['source_update_date'] ) . '，每週更新。' : '' ) . '條文以全國法規資料庫公告為準。</p>';
+			echo '<p>只收錄中央的法律與命令；行政規則、解釋函令與各縣市自治條例不在其中，實務上常需一併查閱。' . esc_html( \UrLaws\Settings::get( 'disclaimer' ) ) . '</p>';
+			echo '</div>';
+		}
+		if ( '' !== trim( (string) $content ) ) {
+			echo '<div class="ur-laws-extra">' . wp_kses_post( do_shortcode( $content ) ) . '</div>';
+		}
+		echo '</div>';
+		return ob_get_clean();
+	}
+
+	private static function excerpt( $text, $q ) {
+		return Pages::excerpt_html( $text, $q );
+	}
+
+	/**
+	 * 分組清單：「法律（4 部）」，每部附「最新修正 日期・N 條」。
+	 */
+	private static function render_groups( $level, $show_abolished ) {
+		$groups = array(
+			'law'       => '法律',
+			'order'     => '法規命令',
+			'abolished' => '已廢止',
+		);
+		$items  = array();
+		foreach ( Laws::docs( in_array( $level, array( 'law', 'order' ), true ) ? $level : '' ) as $d ) {
+			$g = 'active' !== $d->status ? 'abolished' : $d->level;
+			if ( 'abolished' === $g && ! $show_abolished ) {
+				continue;
+			}
+			$items[ $g ][] = $d;
+		}
 		if ( ! $items ) {
 			echo '<p>' . esc_html( '目前還沒有法規資料。' ) . '</p>';
+			return;
 		}
 		foreach ( $groups as $key => $label ) {
 			if ( empty( $items[ $key ] ) ) {
 				continue;
 			}
-			echo '<section class="ur-laws-group"><h2>' . esc_html( $label ) . '</h2><ul class="ur-laws-list">';
+			echo '<section class="ur-laws-group"><h3>' . esc_html( $label ) . '（' . esc_html( (string) count( $items[ $key ] ) ) . ' 部）</h3><ul class="ur-laws-cards">';
 			foreach ( $items[ $key ] as $d ) {
-				$date = $d->version_key ? substr( $d->version_key, 0, 4 ) . '-' . substr( $d->version_key, 4, 2 ) . '-' . substr( $d->version_key, 6, 2 ) . ' 修正' : '';
-				echo '<li><a href="' . esc_url( Router::doc_url( $d->doc_key ) ) . '">' . esc_html( $d->title ) . '</a> <span class="ur-laws-meta">' . esc_html( $date ) . '</span></li>';
+				$date = $d->version_key ? substr( $d->version_key, 0, 4 ) . '-' . substr( $d->version_key, 4, 2 ) . '-' . substr( $d->version_key, 6, 2 ) : '';
+				$meta = ( 'abolished' === $key ? '已廢止' : '最新修正 ' . $date ) . '・' . (int) $d->articles . ' 條';
+				echo '<li><a href="' . esc_url( Router::doc_url( $d->doc_key ) ) . '"><strong>' . esc_html( $d->title ) . '</strong><span class="ur-laws-meta">' . esc_html( $meta ) . '</span></a></li>';
 			}
 			echo '</ul></section>';
 		}
-		echo '</div>';
-		return ob_get_clean();
 	}
 
 	/**
