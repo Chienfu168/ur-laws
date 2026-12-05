@@ -108,6 +108,7 @@ class Settings {
 			// 備份
 			'backup_keep'         => 30,
 			// 進階
+			'check_updates'       => 1,
 			'delete_on_uninstall' => 0,
 			'debug_log'           => 0,
 		);
@@ -239,7 +240,11 @@ class Settings {
 		}
 
 		if ( 'advanced' === $tab ) {
+			$out['check_updates']       = empty( $input['check_updates'] ) ? 0 : 1;
 			$out['delete_on_uninstall'] = empty( $input['delete_on_uninstall'] ) ? 0 : 1;
+			if ( $out['check_updates'] !== $old['check_updates'] ) {
+				Updater::clear_cache();
+			}
 			$out['debug_log']           = empty( $input['debug_log'] ) ? 0 : 1;
 		}
 

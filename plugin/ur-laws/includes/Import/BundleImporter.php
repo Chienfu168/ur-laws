@@ -78,7 +78,7 @@ class BundleImporter {
 					'filename'           => $filename,
 					'file_hash'          => $file_hash,
 					'format'             => (int) $bundle['format'],
-					'source_update_date' => substr( wp_json_encode( isset( $bundle['source'] ) ? $bundle['source'] : array(), JSON_UNESCAPED_UNICODE ), 0, 64 ),
+					'source_update_date' => substr( \UrLaws\Plugin::format_source_date( wp_json_encode( isset( $bundle['source'] ) ? $bundle['source'] : array(), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES ) ), 0, 64 ),
 					'built_at'           => isset( $bundle['built_at'] ) ? gmdate( 'Y-m-d H:i:s', strtotime( $bundle['built_at'] ) ) : null,
 					'git_commit'         => isset( $bundle['git_commit'] ) ? substr( (string) $bundle['git_commit'], 0, 40 ) : '',
 					'docs_total'         => count( $bundle['docs'] ),
