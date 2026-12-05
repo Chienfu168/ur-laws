@@ -34,6 +34,14 @@ class Updater {
 		add_filter( 'site_transient_update_plugins', array( __CLASS__, 'inject' ) );
 		add_filter( 'plugins_api', array( __CLASS__, 'plugin_details' ), 20, 3 );
 		add_action( 'upgrader_process_complete', array( __CLASS__, 'clear_cache' ), 10, 0 );
+		// 在「控制台 → 更新」按「再次檢查」時，連同本外掛的快取一起清掉，馬上看到 GitHub 上的新版本
+		add_action( 'load-update-core.php', array( __CLASS__, 'maybe_force_check' ) );
+	}
+
+	public static function maybe_force_check() {
+		if ( isset( $_GET['force-check'] ) && current_user_can( 'update_plugins' ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+			self::clear_cache();
+		}
 	}
 
 	public static function api_url() {
