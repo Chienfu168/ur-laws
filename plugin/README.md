@@ -25,6 +25,18 @@
 
 也可以把 `plugin/ur-laws/` 整個資料夾放到 `wp-content/plugins/ur-laws/`，在「外掛」頁啟用。
 
+### 線上更新（0.1.1 起）
+
+裝好 0.1.1 之後，之後的版本不用再手動上傳：
+
+- 外掛每 12 小時查一次 GitHub Releases（公開 repo，不需金鑰）。有新版時，後台「外掛」頁與「控制台 → 更新」會顯示「有新版本可用」，按「立即更新」即可；「檢視詳細資料」顯示 Release 的更新說明。也可以開啟 WordPress 的「自動更新」。
+- 外掛標頭的 `Update URI` 指向 GitHub，WordPress 不會拿 wordpress.org 上的同名外掛覆蓋。
+- 主機連不上 wordpress.org 時仍會顯示更新（外掛自己補進更新清單）；連不上 GitHub 時只是查不到，不影響網站。
+- 只有執行「打包外掛」產生 Release 後才會通知；合併到 main 但還沒打包，不會推給網站。
+- 可在「設定 → 進階 → 從 GitHub 檢查新版本」關閉，那裡也顯示目前安裝版本與 GitHub 最新版本。
+
+**發布新版的流程**：改 `plugin/ur-laws/ur-laws.php` 的 `Version:` 與 `UR_LAWS_VERSION` → 合併到 main → Actions「打包外掛」→ 各網站後台出現更新。
+
 - 需求：WordPress 6.0 以上、PHP 7.4 以上。不依賴 Composer。
 - 啟用時建立 8 張資料表（`wp_ur_laws_*`）、兩個角色（法規編輯、資料上傳）、預設設定。
 - **停用不刪資料**。刪除外掛時，只有在「設定 → 進階」勾選了「刪除外掛時同時刪除所有資料」才會刪。

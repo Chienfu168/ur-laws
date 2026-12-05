@@ -115,6 +115,8 @@ class SettingsPage {
 	}
 
 	private static function tab_advanced( $s, $name ) {
+		$latest = \UrLaws\Updater::latest();
+		self::checkbox( $name, 'check_updates', '從 GitHub 檢查新版本', $s['check_updates'], '每 12 小時查一次 GitHub Releases，有新版本時在「外掛」頁顯示更新，可一鍵更新。目前安裝 ' . UR_LAWS_VERSION . '；GitHub 最新 ' . ( $latest ? $latest['version'] : '（查不到，可能主機無法連線到 GitHub）' ) . '。' );
 		self::checkbox( $name, 'delete_on_uninstall', '刪除外掛時同時刪除所有資料', $s['delete_on_uninstall'], '<strong>危險</strong>：勾選後在「外掛」頁刪除本外掛，會刪掉所有資料表（法規、版本、核對紀錄、解釋函、修改紀錄）與設定，無法復原。停用外掛不受影響。', true );
 		self::checkbox( $name, 'debug_log', '除錯紀錄', $s['debug_log'], '把匯入細節寫進 PHP 錯誤紀錄。' );
 	}

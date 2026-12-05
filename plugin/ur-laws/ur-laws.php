@@ -6,6 +6,7 @@
  * Version:           0.1.1
  * Requires at least: 6.0
  * Requires PHP:      7.4
+ * Update URI:        https://github.com/Chienfu168/ur-laws
  * Text Domain:       ur-laws
  * Domain Path:       /languages
  * License:           GPL-2.0-or-later

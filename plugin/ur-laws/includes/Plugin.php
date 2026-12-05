@@ -28,6 +28,7 @@ class Plugin {
 		add_action( 'rest_api_init', array( '\UrLaws\Rest\Routes', 'register' ) );
 		add_action( 'ur_laws_bundle_imported', array( __CLASS__, 'purge_page_cache' ) );
 
+		Updater::register();
 		Front\Router::register();
 		Front\Sitemap::register();
 		Front\Shortcodes::register();
