@@ -78,3 +78,13 @@
 .ur-laws .ur-laws-article { display: grid; grid-template-columns: 6.5em 1fr; gap: 8px; padding: 6px 0; border-bottom: 1px solid #f0f0f1; }
 .ur-laws .ur-laws-article .no { font-weight: 600; color: #1d2327; }
 .ur-laws .ur-laws-article.deleted .text { color: #8c8f94; }
+/* 使用說明 */
+.ur-laws .ur-laws-help { max-width: 980px; }
+.ur-laws .ur-laws-help h2 { margin-top: 28px; }
+.ur-laws .ur-laws-help-card { background: #fff; border: 1px solid #c3c4c7; padding: 4px 16px 12px; margin: 12px 0; }
+.ur-laws .ur-laws-help-card h3 { margin: 12px 0 4px; }
+.ur-laws .ur-laws-copy { display: flex; gap: 8px; align-items: flex-start; }
+.ur-laws .ur-laws-copy pre { flex: 1; margin: 0; padding: 8px 12px; background: #f6f7f7; border: 1px solid #dcdcde; white-space: pre-wrap; word-break: break-all; font-size: 13px; }
+.ur-laws .ur-laws-attrs { margin-top: 8px; border-collapse: collapse; }
+.ur-laws .ur-laws-attrs td { padding: 3px 12px 3px 0; vertical-align: top; white-space: normal !important; }
+.ur-laws .ur-laws-attrs td:first-child { white-space: nowrap !important; }

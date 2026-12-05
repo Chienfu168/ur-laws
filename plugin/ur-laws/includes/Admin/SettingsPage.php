@@ -17,6 +17,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 class SettingsPage {
 
 	const TABS = array(
+		'usage'      => '使用說明',
 		'general'    => '一般',
 		'collection' => '收錄',
 		'import'     => '匯入與 API',
@@ -28,9 +29,9 @@ class SettingsPage {
 		if ( ! current_user_can( Capabilities::MANAGE ) ) {
 			wp_die( esc_html__( '你沒有權限檢視這個頁面。', 'ur-laws' ) );
 		}
-		$tab = isset( $_GET['tab'] ) ? sanitize_key( $_GET['tab'] ) : 'general'; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+		$tab = isset( $_GET['tab'] ) ? sanitize_key( $_GET['tab'] ) : 'usage'; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
 		if ( ! isset( self::TABS[ $tab ] ) ) {
-			$tab = 'general';
+			$tab = 'usage';
 		}
 		$s    = Settings::all();
 		$name = Settings::OPTION;
@@ -48,6 +49,9 @@ class SettingsPage {
 				<?php endforeach; ?>
 			</nav>
 
+			<?php if ( 'usage' === $tab ) : ?>
+				<?php UsageHelp::render(); ?>
+			<?php else : ?>
 			<form method="post" action="options.php">
 				<?php settings_fields( 'ur_laws_settings_group' ); ?>
 				<input type="hidden" name="<?php echo esc_attr( $name ); ?>[_tab]" value="<?php echo esc_attr( $tab ); ?>">
@@ -56,6 +60,7 @@ class SettingsPage {
 				</table>
 				<?php submit_button( '儲存設定' ); ?>
 			</form>
+			<?php endif; ?>
 		</div>
 		<?php
 	}
