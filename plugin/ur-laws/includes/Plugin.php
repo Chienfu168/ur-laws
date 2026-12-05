@@ -59,6 +59,30 @@ class Plugin {
 	}
 
 	/**
+	 * 資料包的來源日期 → 「法律 2026-11-27、命令 2026-11-27」。
+	 *
+	 * 也看得懂舊版存的 JSON 字串（可能被截斷）。
+	 */
+	public static function format_source_date( $raw ) {
+		$raw    = (string) $raw;
+		$labels = array(
+			'moj_law'   => '法律',
+			'moj_order' => '命令',
+			'taipei'    => '臺北市系統',
+		);
+		$flat = str_replace( '\\', '', $raw ); // 舊資料是 JSON 字串，斜線被跳脫成 \/
+		if ( ! preg_match_all( '#"?(moj_law|moj_order|taipei|法律|命令|臺北市系統)"?\s*[:：]?\s*"?(\d{4})[/-](\d{1,2})[/-](\d{1,2})#u', $flat, $m, PREG_SET_ORDER ) ) {
+			return $raw;
+		}
+		$out = array();
+		foreach ( $m as $hit ) {
+			$label         = isset( $labels[ $hit[1] ] ) ? $labels[ $hit[1] ] : $hit[1];
+			$out[ $label ] = $label . ' ' . sprintf( '%04d-%02d-%02d', $hit[2], $hit[3], $hit[4] );
+		}
+		return implode( '、', $out );
+	}
+
+	/**
 	 * 全站統計，後台總覽與 /status 共用。
 	 */
 	public static function stats() {
@@ -73,6 +97,8 @@ class Plugin {
 		$versions      = (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$version}" );
 		$flags_open    = $wpdb->get_results( "SELECT flag, COUNT(*) AS n FROM {$flag} WHERE status = 'open' GROUP BY flag", OBJECT_K );
 		$last_bundle   = $wpdb->get_row( "SELECT * FROM {$bundle} WHERE status = 'done' ORDER BY id DESC LIMIT 1" );
+		// 來源資料日期只看法務部的資料包（歷史版本補齊的來源是臺北市系統，不代表法規資料多新）
+		$last_moj      = $wpdb->get_var( "SELECT source_update_date FROM {$bundle} WHERE status = 'done' AND (source_update_date LIKE '%moj%' OR source_update_date LIKE '%法律%' OR source_update_date LIKE '%命令%') ORDER BY id DESC LIMIT 1" );
 		// phpcs:enable
 
 		$levels = array();
@@ -96,7 +122,7 @@ class Plugin {
 			'flags_open'         => $flags,
 			'flags_open_total'   => array_sum( $flags ),
 			'last_bundle_at'     => $last_bundle ? $last_bundle->uploaded_at : null,
-			'source_update_date' => $last_bundle ? $last_bundle->source_update_date : null,
+			'source_update_date' => $last_moj ? self::format_source_date( $last_moj ) : null,
 			'days_since_update'  => $days_since,
 			'stale'              => null === $days_since || $days_since > (int) Settings::get( 'stale_days' ),
 			'whitelist_count'    => count( (array) Settings::get( 'whitelist' ) ),
