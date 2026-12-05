@@ -85,6 +85,7 @@ class DashboardPage {
 				</div>
 			</div>
 
+			<p><a href="<?php echo esc_url( Menu::url( '-settings', array( 'tab' => 'usage' ) ) ); ?>">短代碼與頁面怎麼用？看使用說明 →</a></p>
 			<p class="description">外掛版本 <?php echo esc_html( $s['plugin_version'] ); ?>・資料表版本 <?php echo esc_html( (string) $s['db_version'] ); ?></p>
 		</div>
 		<?php
