@@ -20,7 +20,10 @@
 
 ## 安裝
 
-把 `plugin/ur-laws/` 整個資料夾放到 `wp-content/plugins/ur-laws/`，在「外掛」頁啟用。
+**下載安裝包**：repo 的 [Releases](../../../releases) 頁面下載 `ur-laws-{版本}.zip`，到 WordPress 後台「外掛 → 安裝外掛 → 上傳外掛」上傳並啟用。
+還沒有 Release，或程式改過要重新打包時：Actions → 「打包外掛」→ Run workflow，幾十秒後 Releases 頁面就會出現（同一版本會更新附檔）。
+
+也可以把 `plugin/ur-laws/` 整個資料夾放到 `wp-content/plugins/ur-laws/`，在「外掛」頁啟用。
 
 - 需求：WordPress 6.0 以上、PHP 7.4 以上。不依賴 Composer。
 - 啟用時建立 8 張資料表（`wp_ur_laws_*`）、兩個角色（法規編輯、資料上傳）、預設設定。

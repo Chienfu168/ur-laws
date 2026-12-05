@@ -1,0 +1,54 @@
+# 打包都更大全 WordPress 外掛，建立 GitHub Release 供下載。
+#
+# 用法：Actions → 打包外掛 → Run workflow。
+# 版本號取自 plugin/ur-laws/ur-laws.php 的「Version:」，Release 標籤為 v{版本}。
+# 同一版本再執行一次會更新附檔（例如修正後重新打包），不會產生重複的 Release。
+#
+# 下載位置：repo 首頁右側「Releases」，或 https://github.com/<owner>/<repo>/releases
+name: 打包外掛
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  package:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: 語法檢查與單元測試
+        run: |
+          find plugin/ur-laws -name '*.php' -print0 | xargs -0 -n1 php -l > /dev/null
+          php tools/bin/ur-laws test
+
+      - name: 打包
+        id: pkg
+        run: |
+          VERSION=$(grep -m1 'Version:' plugin/ur-laws/ur-laws.php | awk '{print $NF}')
+          FILE="ur-laws-${VERSION}.zip"
+          (cd plugin && zip -qr -X "../${FILE}" ur-laws -x '*/.DS_Store')
+          unzip -l "${FILE}" | tail -1
+          echo "version=${VERSION}" >> "$GITHUB_OUTPUT"
+          echo "file=${FILE}" >> "$GITHUB_OUTPUT"
+
+      - name: 建立或更新 Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.pkg.outputs.version }}
+          FILE: ${{ steps.pkg.outputs.file }}
+        run: |
+          TAG="v${VERSION}"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" "$FILE" --clobber
+            echo "已更新 Release ${TAG} 的附檔"
+          else
+            gh release create "$TAG" "$FILE" --target "$GITHUB_SHA" \
+              --title "都更大全外掛 ${VERSION}" \
+              --notes "下載 ${FILE}，到 WordPress 後台「外掛 → 安裝外掛 → 上傳外掛」上傳並啟用。需求：WordPress 6.0 以上、PHP 7.4 以上。安裝後步驟見 plugin/README.md。"
+            echo "已建立 Release ${TAG}"
+          fi
+          echo "下載：${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/releases/tag/${TAG}" >> "$GITHUB_STEP_SUMMARY"
