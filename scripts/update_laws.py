@@ -93,6 +93,14 @@ def parse_histories(raw: str) -> list:
     return items
 
 
+STANDARD_ACT_DATE = '1970-08-31'  # 中央法規標準法公布日
+
+
+def add_days(iso: str, days: int) -> str:
+    from datetime import date, timedelta
+    return (date.fromisoformat(iso) + timedelta(days=days)).isoformat()
+
+
 def resolve_effective(law: dict, histories: list, articles: list) -> dict:
     """
     判斷施行日期。資料的「生效日期」多半空白，空白通常代表自公布日施行，要看最後一條條文確認。
@@ -107,9 +115,16 @@ def resolve_effective(law: dict, histories: list, articles: list) -> dict:
     last = next((a['content'] for a in reversed(articles) if a['type'] == 'article'), '')
     if note:
         return {'date': None, 'basis': '生效內容（自由文字，需人工判讀）', 'note': note, 'needs_review': True}
-    # 法律用「公布」、命令用「發布」；施行日期指現行條文開始施行的日子，所以取最近一次
-    if re.search(r'自(公布|發布)日施行', last) and latest:
-        return {'date': latest, 'basis': '最後一條「自公布／發布日施行」，取最近一次公布或發布日', 'note': '', 'needs_review': False}
+    # 法律用「公布」、命令用「發布」；施行日期指現行條文開始施行的日子，所以取最近一次。
+    # 中央法規標準法第 13 條：「法規明定自公布或發布日施行者，自公布或發布之日起算至第三日起發生效力」，
+    # 所以是公布日 +2 天（與 WordPress 外掛 plugin/ur-laws/includes/Support/MojHistory.php 一致）。
+    # 該法 59 年 8 月 31 日公布，更早的版本不能套用，交人工審核。
+    if re.search(r'自(公布|發布)(之)?日施行', last) and latest:
+        if latest < STANDARD_ACT_DATE:
+            return {'date': None, 'basis': f'最後一條「自公布／發布日施行」，但公布日 {latest} 早於中央法規標準法（1970-08-31），不能套用第三日規則', 'note': '', 'needs_review': True}
+        # 「除第○條自○年○月○日施行外，自發布日施行」是分別施行，日期只適用其餘條文，交人工確認
+        partial = bool(re.search(r'除.{0,80}施行.{0,10}外', _flat(last)))
+        return {'date': add_days(latest, 2), 'basis': f'最後一條「自公布／發布日施行」：公布（發布）日 {latest} 起算第三日（中央法規標準法第 13 條）' + ('；另有分別施行的條文' if partial else ''), 'note': _flat(last)[:200] if partial else '', 'needs_review': partial}
     # 「施行日期由行政院定之」這類法規，沿革裡常寫著實際日期：
     #   「…行政院…令發布定自一百零七年八月一日施行」（母法）
     #   「…並自○○條例施行之日（一百零七年八月一日）施行」（子法）

@@ -44,12 +44,28 @@ class EffectiveTest(unittest.TestCase):
     def test_from_promulgation(self):
         hist = [{'date': '2019-01-30'}, {'date': '2024-11-13'}]
         e = u.resolve_effective({'LawEffectiveDate': '', 'LawEffectiveNote': ''}, hist, self.arts('本條例自公布日施行。'))
-        self.assertEqual(e['date'], '2024-11-13')
+        # 中央法規標準法第 13 條：公布日起算至第三日起生效
+        self.assertEqual(e['date'], '2024-11-15')
         self.assertFalse(e['needs_review'])
+
+    def test_third_day_crosses_year(self):
+        e = u.resolve_effective({'LawEffectiveDate': '', 'LawEffectiveNote': ''}, [{'date': '2024-12-30'}], self.arts('本法自公布日施行。'))
+        self.assertEqual(e['date'], '2025-01-01')
+
+    def test_partial_in_last_article_needs_review(self):
+        last = '本辦法自中華民國九十八年一月一日施行。本辦法修正條文，除中華民國一百零二年五月三十一日修正發布之第四條，自一百零二年一月一日施行外，自發布日施行。'
+        e = u.resolve_effective({'LawEffectiveDate': '', 'LawEffectiveNote': ''}, [{'date': '2018-03-14'}], self.arts(last))
+        self.assertEqual(e['date'], '2018-03-16')
+        self.assertTrue(e['needs_review'])
+
+    def test_before_standard_act_needs_review(self):
+        e = u.resolve_effective({'LawEffectiveDate': '', 'LawEffectiveNote': ''}, [{'date': '1964-09-01'}], self.arts('本法自公布日施行。'))
+        self.assertIsNone(e['date'])
+        self.assertTrue(e['needs_review'])
 
     def test_order_uses_fabu(self):
         e = u.resolve_effective({'LawEffectiveDate': '', 'LawEffectiveNote': ''}, [{'date': '2019-05-15'}], self.arts('本細則自發布日施行。'))
-        self.assertEqual(e['date'], '2019-05-15')
+        self.assertEqual(e['date'], '2019-05-17')
 
     def test_partial_effect_needs_review(self):
         e = u.resolve_effective({'LawEffectiveDate': '', 'LawEffectiveNote': '除第 4 條…定自 115.6.30 施行'}, [{'date': '2024-01-01'}], self.arts('自公布日施行'))
