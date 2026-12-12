@@ -103,5 +103,26 @@ class ArticlesTest(unittest.TestCase):
         self.assertEqual(a[1]['content'], '甲\n乙')
 
 
+class IndexEntryTest(unittest.TestCase):
+    LAW = {'pcode': 'D0070008', 'name': '都市更新條例', 'level': '法律', 'modified_date': '2024-11-13',
+           'abolished': False, 'article_count': 2, 'effective': {'date': '2024-11-15'},
+           'articles': [{'type': 'article', 'no': '1', 'label': '第 1 條', 'content': '甲'}]}
+
+    def test_group_and_hash(self):
+        e = u.index_entry(self.LAW, '都市更新')
+        self.assertEqual(e['group'], '都市更新')
+        self.assertRegex(e['hash'], r'^[0-9a-f]{16}$')
+        self.assertEqual(e['effective_date'], '2024-11-15')
+
+    def test_hash_ignores_key_order_but_tracks_content(self):
+        same = dict(reversed(list(self.LAW.items())))
+        self.assertEqual(u.law_hash(self.LAW), u.law_hash(same))
+        changed = {**self.LAW, 'articles': [{**self.LAW['articles'][0], 'content': '乙'}]}
+        self.assertNotEqual(u.law_hash(self.LAW), u.law_hash(changed))
+
+    def test_missing_group(self):
+        self.assertEqual(u.index_entry(self.LAW, None)['group'], '未分類')
+
+
 if __name__ == '__main__':
     unittest.main()

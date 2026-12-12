@@ -20,7 +20,9 @@
    "modified_date": "2019-05-14",
    "abolished": false,
    "article_count": 15,
-   "effective_date": "2019-05-16"
+   "effective_date": "2019-05-16",
+   "group": "都市更新",
+   "hash": "7f6085a91077e00b"
   },
   {
    "pcode": "D0070001",
@@ -29,7 +31,9 @@
    "modified_date": "2021-05-26",
    "abolished": false,
    "article_count": 92,
-   "effective_date": "2021-05-28"
+   "effective_date": "2021-05-28",
+   "group": "都市計畫與容積移轉",
+   "hash": "a532ed4f852a6acf"
   },
   {
    "pcode": "D0070008",
@@ -38,7 +42,9 @@
    "modified_date": "2024-11-13",
    "abolished": false,
    "article_count": 88,
-   "effective_date": "2024-11-15"
+   "effective_date": "2024-11-15",
+   "group": "都市更新",
+   "hash": "fb9e3a7e55241d6b"
   },
   {
    "pcode": "D0070010",
@@ -47,7 +53,9 @@
    "modified_date": "2019-05-15",
    "abolished": false,
    "article_count": 49,
-   "effective_date": "2019-05-17"
+   "effective_date": "2019-05-17",
+   "group": "都市更新",
+   "hash": "1b71583b02a0aff7"
   },
   {
    "pcode": "D0070024",
@@ -56,7 +64,9 @@
    "modified_date": "2019-05-16",
    "abolished": false,
    "article_count": 36,
-   "effective_date": "2019-05-18"
+   "effective_date": "2019-05-18",
+   "group": "都市更新",
+   "hash": "d18e00eb20aeeb60"
   },
   {
    "pcode": "D0070025",
@@ -65,7 +75,9 @@
    "modified_date": "2019-06-17",
    "abolished": false,
    "article_count": 33,
-   "effective_date": "2019-06-19"
+   "effective_date": "2019-06-19",
+   "group": "都市更新",
+   "hash": "2f167d211a88b896"
   },
   {
    "pcode": "D0070026",
@@ -74,7 +86,9 @@
    "modified_date": "2019-05-27",
    "abolished": false,
    "article_count": 13,
-   "effective_date": "2019-05-29"
+   "effective_date": "2019-05-29",
+   "group": "都市更新",
+   "hash": "d288584b930466d3"
   },
   {
    "pcode": "D0070027",
@@ -83,7 +97,9 @@
    "modified_date": "2025-01-13",
    "abolished": false,
    "article_count": 21,
-   "effective_date": "2025-01-15"
+   "effective_date": "2025-01-15",
+   "group": "都市更新",
+   "hash": "2449adb572f40bc7"
   },
   {
    "pcode": "D0070028",
@@ -92,7 +108,9 @@
    "modified_date": "2014-08-04",
    "abolished": false,
    "article_count": 22,
-   "effective_date": "2014-08-06"
+   "effective_date": "2014-08-06",
+   "group": "都市計畫與容積移轉",
+   "hash": "88a87cc20e7a4e6d"
   },
   {
    "pcode": "D0070189",
@@ -101,7 +119,9 @@
    "modified_date": "2018-03-14",
    "abolished": false,
    "article_count": 16,
-   "effective_date": "2018-03-16"
+   "effective_date": "2018-03-16",
+   "group": "都市更新",
+   "hash": "7cba4d499c7efc5e"
   },
   {
    "pcode": "D0070249",
@@ -110,7 +130,9 @@
    "modified_date": "2023-12-06",
    "abolished": false,
    "article_count": 15,
-   "effective_date": "2023-12-08"
+   "effective_date": "2023-12-08",
+   "group": "危老重建",
+   "hash": "8bde089237fe0a33"
   },
   {
    "pcode": "D0070256",
@@ -119,7 +141,9 @@
    "modified_date": "2017-08-01",
    "abolished": false,
    "article_count": 12,
-   "effective_date": "2017-08-03"
+   "effective_date": "2017-08-03",
+   "group": "危老重建",
+   "hash": "770388e79500cda6"
   },
   {
    "pcode": "D0070258",
@@ -128,7 +152,9 @@
    "modified_date": "2025-03-04",
    "abolished": false,
    "article_count": 15,
-   "effective_date": "2025-03-06"
+   "effective_date": "2025-03-06",
+   "group": "危老重建",
+   "hash": "5c0cef05d4f78dc1"
   },
   {
    "pcode": "D0070259",
@@ -137,7 +163,9 @@
    "modified_date": "2018-10-11",
    "abolished": false,
    "article_count": 15,
-   "effective_date": "2018-10-13"
+   "effective_date": "2018-10-13",
+   "group": "危老重建",
+   "hash": "953cc1c8a171feb2"
   },
   {
    "pcode": "D0070266",
@@ -146,7 +174,9 @@
    "modified_date": "2018-02-14",
    "abolished": false,
    "article_count": 34,
-   "effective_date": "2018-08-01"
+   "effective_date": "2018-08-01",
+   "group": "國家住宅及都市更新中心",
+   "hash": "08d5069e4d27dabd"
   },
   {
    "pcode": "D0070268",
@@ -155,7 +185,9 @@
    "modified_date": "2024-04-18",
    "abolished": false,
    "article_count": 9,
-   "effective_date": "2018-08-01"
+   "effective_date": "2018-08-01",
+   "group": "國家住宅及都市更新中心",
+   "hash": "63841d2a8f8f4ab6"
   },
   {
    "pcode": "D0070269",
@@ -164,7 +196,9 @@
    "modified_date": "2018-07-31",
    "abolished": false,
    "article_count": 8,
-   "effective_date": "2018-08-01"
+   "effective_date": "2018-08-01",
+   "group": "國家住宅及都市更新中心",
+   "hash": "cc55de13c32c4f1b"
   },
   {
    "pcode": "D0070270",
@@ -173,7 +207,9 @@
    "modified_date": "2018-07-31",
    "abolished": false,
    "article_count": 10,
-   "effective_date": "2018-08-01"
+   "effective_date": "2018-08-01",
+   "group": "國家住宅及都市更新中心",
+   "hash": "c0915bd4cfc5f2b3"
   },
   {
    "pcode": "D0070271",
@@ -182,7 +218,9 @@
    "modified_date": "2018-07-31",
    "abolished": false,
    "article_count": 9,
-   "effective_date": "2018-08-01"
+   "effective_date": "2018-08-01",
+   "group": "國家住宅及都市更新中心",
+   "hash": "bc77d14a9a65d19d"
   },
   {
    "pcode": "D0070272",
@@ -191,7 +229,9 @@
    "modified_date": "2024-05-22",
    "abolished": false,
    "article_count": 7,
-   "effective_date": "2024-05-24"
+   "effective_date": "2024-05-24",
+   "group": "國家住宅及都市更新中心",
+   "hash": "35bca910afaebdd1"
   },
   {
    "pcode": "D0070281",
@@ -200,7 +240,9 @@
    "modified_date": "2019-06-17",
    "abolished": false,
    "article_count": 20,
-   "effective_date": "2019-06-19"
+   "effective_date": "2019-06-19",
+   "group": "公開評選",
+   "hash": "e20bb088a0ebe4ff"
   },
   {
    "pcode": "D0070282",
@@ -209,7 +251,9 @@
    "modified_date": "2019-06-17",
    "abolished": false,
    "article_count": 15,
-   "effective_date": "2019-06-19"
+   "effective_date": "2019-06-19",
+   "group": "公開評選",
+   "hash": "7730a5fbf83361eb"
   },
   {
    "pcode": "D0070283",
@@ -218,7 +262,9 @@
    "modified_date": "2019-06-17",
    "abolished": false,
    "article_count": 19,
-   "effective_date": "2019-06-19"
+   "effective_date": "2019-06-19",
+   "group": "公開評選",
+   "hash": "6b20591678c33739"
   },
   {
    "pcode": "D0070284",
@@ -227,7 +273,9 @@
    "modified_date": "2019-06-25",
    "abolished": false,
    "article_count": 15,
-   "effective_date": "2019-06-27"
+   "effective_date": "2019-06-27",
+   "group": "公開評選",
+   "hash": "7447622786628cae"
   },
   {
    "pcode": "D0070285",
@@ -236,7 +284,9 @@
    "modified_date": "2019-07-09",
    "abolished": false,
    "article_count": 7,
-   "effective_date": "2019-07-11"
+   "effective_date": "2019-07-11",
+   "group": "公開評選",
+   "hash": "ce83eb849cb08a88"
   },
   {
    "pcode": "D0070298",
@@ -245,7 +295,9 @@
    "modified_date": "2021-11-17",
    "abolished": false,
    "article_count": 4,
-   "effective_date": "2021-11-19"
+   "effective_date": "2021-11-19",
+   "group": "都市更新",
+   "hash": "15f66df47fd21264"
   },
   {
    "pcode": "G0370025",
@@ -254,7 +306,9 @@
    "modified_date": "2024-12-04",
    "abolished": false,
    "article_count": 12,
-   "effective_date": "2024-12-06"
+   "effective_date": "2024-12-06",
+   "group": "危老重建",
+   "hash": "a802ebb49a888cdd"
   },
   {
    "pcode": "J0040041",
@@ -263,7 +317,16 @@
    "modified_date": "2019-10-28",
    "abolished": false,
    "article_count": 8,
-   "effective_date": "2019-10-30"
+   "effective_date": "2019-10-30",
+   "group": "都市更新",
+   "hash": "95c61f90abd0f572"
   }
+ ],
+ "groups": [
+  "都市更新",
+  "公開評選",
+  "危老重建",
+  "都市計畫與容積移轉",
+  "國家住宅及都市更新中心"
  ]
 }

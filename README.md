@@ -20,10 +20,10 @@
 
 | 檔案 | 用途 |
 | --- | --- |
-| `laws.json` | 收錄清單（pcode＋法律／命令），本人增刪 |
+| `laws.json` | 收錄清單（pcode＋法律／命令＋分類 `group`），本人增刪；`groups` 決定分類順序 |
 | `scripts/update_laws.py` | 下載、篩選、正規化；民國國字日期轉西元；判斷施行日期，判斷不了的列入待確認 |
 | `data/<pcode>.json` | 每部法規一個檔：基本資料、施行日期、沿革（逐筆附西元日期）、章節與條文 |
-| `data/index.json` | 收錄清單摘要與資料日期 |
+| `data/index.json` | 收錄清單摘要與資料日期；每部附 `group`（分類，使用端勾選更新用）與 `hash`（內容指紋，沒變就不必下載）。`python scripts/update_laws.py --reindex` 可不連網重算 |
 | `data/review.md` | 需要人工確認的項目（PR 內文就是這份） |
 | `.github/workflows/update-laws.yml` | 每月 2 日自動執行；法規有修正才開 PR |
 

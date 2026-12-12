@@ -14,11 +14,16 @@
 輸出檔刻意不放任何每次都會變的欄位（下載時間等），這樣只有法規真的修正時 git 才會有差異，
 每月的自動更新也才不會每次都開一個空的 PR。下載時間與資料日期放在 data/index.json。
 
+index.json 每部法規附 group（laws.json 的分類，後台勾選更新用）與 hash（該法規 JSON 內容的指紋，
+內容沒變 hash 就不變），使用端不必下載全部檔案就知道哪幾部有變。
+
 用法：
   python scripts/update_laws.py                 # 從網路下載
   python scripts/update_laws.py --cache DIR      # 用已下載的 ZIP（測試或離線用）
+  python scripts/update_laws.py --reindex        # 不下載，只依 data/*.json 與 laws.json 重算 index 的 group、hash
 """
 import argparse
+import hashlib
 import io
 import json
 import os
@@ -205,22 +210,73 @@ def write_json(path: str, obj) -> None:
         f.write('\n')
 
 
+def law_hash(n: dict) -> str:
+    """一部法規 JSON 內容的指紋（前 16 碼 sha256）。鍵排序後計算，跟檔案縮排無關。"""
+    blob = json.dumps(n, ensure_ascii=False, sort_keys=True, separators=(',', ':')).encode('utf-8')
+    return hashlib.sha256(blob).hexdigest()[:16]
+
+
+def index_entry(n: dict, group: str) -> dict:
+    """index.json 裡一部法規的摘要。"""
+    return ({k: n[k] for k in ('pcode', 'name', 'level', 'modified_date', 'abolished', 'article_count')}
+            | {'effective_date': n['effective']['date'], 'group': group or '未分類', 'hash': law_hash(n)})
+
+
+def load_list(path: str):
+    """讀收錄清單，回傳 (法規清單, 分類順序)。"""
+    with open(path, encoding='utf-8') as f:
+        d = json.load(f)
+    groups = list(d.get('groups') or [])
+    for w in d['laws']:
+        g = w.get('group') or '未分類'
+        if g not in groups:
+            groups.append(g)
+    return d['laws'], groups
+
+
+def reindex(out: str, list_path: str) -> int:
+    """不連網：依現有 data/*.json 重算 index.json 的 laws（group、hash），保留下載時間與資料日期。"""
+    wanted, groups = load_list(list_path)
+    group_of = {w['pcode']: w.get('group') for w in wanted}
+    path = os.path.join(out, 'index.json')
+    with open(path, encoding='utf-8') as f:
+        index = json.load(f)
+    laws = []
+    for w in wanted:
+        fp = os.path.join(out, f"{w['pcode']}.json")
+        if not os.path.exists(fp):
+            print(f"找不到 {fp}，略過", file=sys.stderr)
+            continue
+        with open(fp, encoding='utf-8') as f:
+            laws.append(index_entry(json.load(f), group_of.get(w['pcode'])))
+    index['groups'] = groups
+    index['laws'] = sorted(laws, key=lambda x: x['pcode'])
+    write_json(path, index)
+    print(f'已重算 index.json：{len(laws)} 部，分類 {len(groups)} 個。')
+    return 0
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument('--out', default=os.path.join(ROOT, 'data'))
     ap.add_argument('--list', default=os.path.join(ROOT, 'laws.json'))
     ap.add_argument('--cache', help='改用此目錄下的 law.zip／order.zip，不連網')
+    ap.add_argument('--reindex', action='store_true', help='不下載，只重算 index.json 的 group、hash')
     args = ap.parse_args(argv)
 
-    with open(args.list, encoding='utf-8') as f:
-        wanted = json.load(f)['laws']
+    if args.reindex:
+        return reindex(args.out, args.list)
+
+    wanted, groups = load_list(args.list)
+    group_of = {w['pcode']: w.get('group') for w in wanted}
     by_set = {}
     for w in wanted:
         by_set.setdefault(w['dataset'], set()).add(w['pcode'])
 
     os.makedirs(args.out, exist_ok=True)
     index = {'source': 'https://law.moj.gov.tw/api', 'license': '政府資料開放授權條款第 1 版',
-             'fetched_at': datetime.now(timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ'), 'datasets': {}, 'laws': []}
+             'fetched_at': datetime.now(timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ'), 'datasets': {},
+             'groups': groups, 'laws': []}
     review, missing = [], []
 
     for dataset, pcodes in sorted(by_set.items()):
@@ -234,8 +290,7 @@ def main(argv=None) -> int:
             n = normalize_law(law, dataset)
             found.add(n['pcode'])
             write_json(os.path.join(args.out, f"{n['pcode']}.json"), n)
-            index['laws'].append({k: n[k] for k in ('pcode', 'name', 'level', 'modified_date', 'abolished', 'article_count')}
-                                 | {'effective_date': n['effective']['date']})
+            index['laws'].append(index_entry(n, group_of.get(n['pcode'])))
             for h in n['histories']:
                 if h['needs_review']:
                     review.append(f"- {n['name']}（{n['pcode']}）沿革第 {h['seq']} 筆：日期解析不出來——{h['text'][:80]}")
