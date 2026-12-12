@@ -65,6 +65,30 @@ class SettingsPage {
 		<?php
 	}
 
+	/**
+	 * 勾選畫面顯示的法規名稱：已匯入的用資料庫名稱，其餘用 Settings::KNOWN_NAMES。
+	 *
+	 * @param array $groups Settings::whitelist_groups() 的結果
+	 * @return array<string, string>
+	 */
+	private static function doc_names( array $groups ) {
+		global $wpdb;
+		$names = Settings::KNOWN_NAMES;
+		$codes = array();
+		foreach ( $groups as $codes_in ) {
+			$codes = array_merge( $codes, array_keys( $codes_in ) );
+		}
+		if ( $codes ) {
+			$t     = \UrLaws\Schema::table( 'doc' );
+			$place = implode( ',', array_fill( 0, count( $codes ), '%s' ) );
+			$rows  = $wpdb->get_results( $wpdb->prepare( "SELECT doc_key, title FROM {$t} WHERE doc_key IN ($place)", $codes ) ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+			foreach ( (array) $rows as $r ) {
+				$names[ $r->doc_key ] = $r->title;
+			}
+		}
+		return $names;
+	}
+
 	private static function tab_general( $s, $name ) {
 		self::text( $name, 'base_slug', '前台網址前綴', $s['base_slug'], '法規頁的網址會是 ' . home_url( '/' . $s['base_slug'] . '/D0070008/' ) . '。修改後會自動重建網址規則。' );
 		self::text( $name, 'unreviewed_label', '未核對日期的顯示文字', $s['unreviewed_label'], '公布日、施行日還沒人工核對時，前台顯示這段文字，不顯示程式解析的日期。' );
@@ -73,12 +97,32 @@ class SettingsPage {
 	}
 
 	private static function tab_collection( $s, $name ) {
+		$wl     = (array) $s['whitelist'];
+		$groups = Settings::whitelist_groups( $wl );
+		$names  = self::doc_names( $groups );
+		$extra  = isset( $groups['其他'] ) ? array_keys( $groups['其他'] ) : array();
+		unset( $groups['其他'] );
 		?>
 		<tr>
-			<th scope="row"><label for="ur-laws-whitelist">收錄白名單</label></th>
+			<th scope="row">收錄的法規</th>
 			<td>
-				<textarea id="ur-laws-whitelist" name="<?php echo esc_attr( $name ); ?>[whitelist]" rows="16" class="large-text code"><?php echo esc_textarea( Settings::whitelist_text( (array) $s['whitelist'] ) ); ?></textarea>
-				<p class="description">一行一個法務部 pcode（例如 D0070008），<code>#</code> 後面可寫註解。GitHub Actions 會從 <code>/wp-json/ur-laws/v1/whitelist</code> 讀這份清單。目前 <?php echo esc_html( (string) count( (array) $s['whitelist'] ) ); ?> 部。</p>
+				<input type="hidden" name="<?php echo esc_attr( $name ); ?>[whitelist_ui]" value="checkbox">
+				<p class="description" style="margin-top:0">勾選要收錄、每週更新的法規。GitHub Actions 每週會從 <code>/wp-json/ur-laws/v1/whitelist</code> 讀這份清單，只送勾選而且有修正的法規；送來後先放在「匯入」頁等你確認。目前 <?php echo esc_html( (string) count( $wl ) ); ?> 部。</p>
+				<?php foreach ( $groups as $g => $codes ) : ?>
+					<fieldset class="ur-laws-wl-group" style="border:1px solid #dcdcde;padding:6px 10px;margin:8px 0">
+						<legend><strong><?php echo esc_html( $g ); ?></strong>
+							<button type="button" class="button-link" onclick="this.closest('fieldset').querySelectorAll('input[type=checkbox]').forEach(function(c){c.checked=true;});">全選</button>／<button type="button" class="button-link" onclick="this.closest('fieldset').querySelectorAll('input[type=checkbox]').forEach(function(c){c.checked=false;});">全不選</button>
+						</legend>
+						<?php foreach ( $codes as $code => $on ) : ?>
+							<label style="display:inline-block;margin:2px 14px 2px 0"><input type="checkbox" name="<?php echo esc_attr( $name ); ?>[whitelist_pcodes][]" value="<?php echo esc_attr( $code ); ?>" <?php checked( $on ); ?>> <?php echo esc_html( isset( $names[ $code ] ) ? $names[ $code ] : $code ); ?> <code style="font-size:11px"><?php echo esc_html( $code ); ?></code></label>
+						<?php endforeach; ?>
+					</fieldset>
+				<?php endforeach; ?>
+				<details <?php echo $extra ? 'open' : ''; ?>>
+					<summary>其他 pcode（不在上面清單的法規）</summary>
+					<textarea name="<?php echo esc_attr( $name ); ?>[whitelist_extra]" rows="4" class="large-text code"><?php echo esc_textarea( Settings::whitelist_text( $extra ) ); ?></textarea>
+					<p class="description">一行一個法務部 pcode（例如 D0070008），<code>#</code> 後面可寫註解。</p>
+				</details>
 			</td>
 		</tr>
 		<?php

@@ -12,6 +12,7 @@ namespace UrLaws\Rest;
 
 use UrLaws\Capabilities;
 use UrLaws\Import\BundleImporter;
+use UrLaws\Import\Staging;
 use UrLaws\Import\ImportException;
 use UrLaws\Plugin;
 use UrLaws\Schema;
@@ -158,15 +159,21 @@ class Routes {
 		if ( strlen( $body ) > $limit ) {
 			return new \WP_Error( 'ur_laws_too_large', sprintf( '資料包 %.1f MB 超過設定上限 %d MB。', strlen( $body ) / 1048576, Settings::get( 'max_bundle_mb' ) ), array( 'status' => 413 ) );
 		}
+		$filename = (string) $request->get_header( 'X-UR-Laws-Filename' );
 		try {
-			$report = BundleImporter::run(
-				$body,
-				array(
-					'dry_run'  => (bool) $request->get_param( 'dry_run' ),
-					'filename' => (string) $request->get_header( 'X-UR-Laws-Filename' ),
-					'source'   => 'api',
-				)
-			);
+			if ( $request->get_param( 'dry_run' ) ) {
+				$report = BundleImporter::run(
+					$body,
+					array(
+						'dry_run'  => true,
+						'filename' => $filename,
+						'source'   => 'api',
+					)
+				);
+			} else {
+				// 0.2.0：API 上傳一律先暫存，管理員在後台確認後才寫入。
+				$report = Staging::stage( $body, $filename );
+			}
 		} catch ( ImportException $e ) {
 			return new \WP_Error( 'ur_laws_import_failed', $e->getMessage(), array( 'status' => 422, 'errors' => $e->get_errors() ) );
 		}

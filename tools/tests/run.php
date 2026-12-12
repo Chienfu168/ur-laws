@@ -268,5 +268,67 @@ eq( array( '2' ), TaipeiSource::diff_loose(
 	array( array( 'type' => 'article', 'no' => '2', 'content' => '在縣（市）為縣政府。' ) )
 ), '文字真的不同要抓出來' );
 
+// ── 0.2.0 待確認資料包與收錄勾選（純函式，不需要 WordPress）
+if ( ! defined( 'ABSPATH' ) ) {
+	define( 'ABSPATH', __DIR__ . '/' );
+}
+require_once __DIR__ . '/../../plugin/ur-laws/includes/Import/Staging.php';
+require_once __DIR__ . '/../../plugin/ur-laws/includes/Settings.php';
+use UrLaws\Import\Staging;
+use UrLaws\Settings;
+
+$g = Staging::group_changes(
+	array( '新增法規 D0070010 都市更新條例施行細則', 'D0070008 新增版本 20261201（88 條）', 'D0070008 狀態：active → abolished', '母法 D0070001#3 不在網站上，略過', '其他訊息' ),
+	array( 'D0070008', 'D0070010' )
+);
+eq( array( '新增法規 D0070010 都市更新條例施行細則' ), $g['D0070010'], '變動訊息分組：新增法規' );
+eq( 2, count( $g['D0070008'] ), '變動訊息分組：同一部的多則' );
+eq( array( '母法 D0070001#3 不在網站上，略過', '其他訊息' ), $g[''], '變動訊息分組：不屬於包內法規的放空白' );
+$g2 = Staging::group_changes( array( 'D0070008-1 新增版本' ), array( 'D0070008', 'D0070008-1' ) );
+eq( array( 'D0070008-1' ), array_keys( $g2 ), '變動訊息分組：長的 key 先比，不被前綴吃掉' );
+
+$bundle = array(
+	'format' => 1,
+	'docs'   => array(
+		array( 'doc_key' => 'D0070008', 'title' => '都市更新條例', 'level' => 'law', 'versions' => array( array( 'version_key' => '20261201' ) ) ),
+		array( 'doc_key' => 'D0070010', 'merge' => 'versions_only', 'versions' => array( array( 'version_key' => '20030129' ), array( 'version_key' => '20190131' ) ) ),
+	),
+);
+$sum = Staging::doc_summaries( $bundle, array( 'changes' => array( 'D0070008 新增版本 20261201（88 條）' ) ) );
+eq( array( 'D0070008', 'D0070010' ), array_column( $sum, 'key' ), '法規摘要：順序' );
+eq( array( '20261201' ), $sum[0]['versions'], '法規摘要：版本' );
+eq( true, $sum[1]['versions_only'], '法規摘要：只補版本' );
+eq( array(), $sum[1]['changes'], '法規摘要：沒有變動' );
+$many = Staging::doc_summaries( array( 'docs' => array( array( 'doc_key' => 'D0070008', 'versions' => array() ) ) ), array( 'changes' => array_fill( 0, 45, 'D0070008 x' ) ) );
+eq( array( 40, 5 ), array( count( $many[0]['changes'] ), $many[0]['more'] ), '法規摘要：變動太多只留前 40 則' );
+
+eq( array( 'D0070008' ), array_column( Staging::filter_bundle( $bundle, array( 'D0070008' ) )['docs'], 'doc_key' ), '只留勾選的法規' );
+eq( 1, Staging::filter_bundle( $bundle, array( 'D0070008' ) )['format'], '過濾後其他欄位不變' );
+
+$pending = array(
+	array( 'id' => 'old', 'docs' => array( array( 'key' => 'D0070008' ), array( 'key' => 'D0070010' ) ) ),
+	array( 'id' => 'new', 'docs' => array( array( 'key' => 'D0070008' ), array( 'key' => 'D0070027' ) ) ),
+);
+eq( array( 'old' => array( 'D0070010' ), 'new' => array( 'D0070008' ) ), Staging::pick_sources( $pending, array( 'D0070008', 'D0070010' ) ), '同一部在多份資料包：取最新收到的' );
+eq( array(), Staging::pick_sources( $pending, array() ), '沒勾就不匯入' );
+eq( true, Staging::superseded( array( 'D0070008' ), array( 'D0070008', 'D0070010' ) ), '新資料包涵蓋舊的全部法規：取代' );
+eq( false, Staging::superseded( array( 'D0070008', 'D0070027' ), array( 'D0070008' ) ), '舊資料包有新的沒有的法規：保留' );
+
+$wg = Settings::whitelist_groups( array( 'D0070008', 'X1234567' ) );
+eq( true, $wg['都市更新']['D0070008'], '收錄勾選：白名單裡的打勾' );
+eq( false, $wg['都市更新']['D0070010'], '收錄勾選：不在白名單的不勾' );
+eq( array( 'X1234567' => true ), $wg['其他'], '收錄勾選：不在分類裡的放其他' );
+eq( false, isset( Settings::whitelist_groups( array( 'D0070008' ) )['其他'] ), '收錄勾選：沒有其他就不出現' );
+$known = array();
+foreach ( Settings::GROUPS as $codes ) {
+	$known = array_merge( $known, $codes );
+}
+eq( array(), array_values( array_diff( Settings::DEFAULT_WHITELIST, $known ) ), '預設白名單的法規都有分類' );
+eq( count( $known ), count( array_unique( $known ) ), '同一部法規不會出現在兩個分類' );
+$bad = null;
+eq( array( 'D0070008', 'D0070010', 'D0070027' ), Settings::whitelist_from_form( array( 'D0070008', 'd0070010', '壞的' ), "D0070027  # 容獎\nD0070008\nxx", $bad ), '勾選＋其他 pcode：合併去重' );
+eq( array( '壞的', 'xx' ), $bad, '勾選＋其他 pcode：回報格式不對的' );
+eq( array(), Settings::whitelist_from_form( array(), '' ), '全部不勾：白名單清空' );
+
 printf( "%d 項測試，%d 項失敗\n", $GLOBALS['count'], $GLOBALS['fails'] );
 exit( $GLOBALS['fails'] ? 1 : 0 );
