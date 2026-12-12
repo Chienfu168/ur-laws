@@ -5,6 +5,8 @@
 #   Variable UR_LAWS_SITE  網站網址，例如 https://www.fudawang.com
 #
 # 法務部每週五更新，這裡排在週六 10:17（台灣時間）。也可以在 Actions 頁手動執行。
+# 外掛 0.2.0 起：上傳的資料包先暫存在網站，管理員到後台「都更大全 → 匯入」勾選、確認後才寫入。
+# 收錄哪些法規由網站「設定 → 收錄」的勾選決定；手動執行時可在 only 填 pcode，只處理那幾部。
 name: 法務部每週匯入
 
 on:
@@ -13,9 +15,14 @@ on:
   workflow_dispatch:
     inputs:
       dry_run:
-        description: "只試算，不寫入網站"
+        description: "只試算，不暫存到網站"
         type: boolean
         default: false
+      only:
+        description: "只處理這幾部（pcode，逗號分隔，例如 D0070008,D0070010）；空白＝網站收錄清單全部"
+        type: string
+        required: false
+        default: ""
       all:
         description: "不比對網站現況，全部重送"
         type: boolean
@@ -59,10 +66,13 @@ jobs:
       - name: 產生資料包（只含有變動的法規）
         id: build
         if: steps.cfg.outputs.ready == 'true'
+        env:
+          ONLY: ${{ inputs.only }}
         run: |
           php tools/bin/ur-laws build \
             --law build/moj/ChLaw.json.zip --order build/moj/ChOrder.json.zip \
             --site "$SITE" --out build/bundles \
+            ${ONLY:+--only "$ONLY"} \
             ${{ inputs.all && '--all' || '' }}
 
       - name: 上傳到網站

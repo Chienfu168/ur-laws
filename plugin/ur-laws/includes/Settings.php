@@ -64,9 +64,75 @@ class Settings {
 		'D0070193' => '中央都市更新基金補助辦理自行實施更新辦法（已廢止）',
 		'G0400086' => '都市更新投資信託公司設置監督及管理辦法（已廢止）',
 		'G0400087' => '都市更新投資信託基金募集運用及管理辦法（已廢止）',
+		'D0070268' => '國家住宅及都市更新中心董事長董事監事遴聘辦法',
+		'D0070269' => '國家住宅及都市更新中心董事監事利益迴避準則',
+		'D0070270' => '國家住宅及都市更新中心績效評鑑辦法',
+		'D0070272' => '國家住宅及都市更新中心申請戶籍及土地登記資料辦法',
 		'D0070029' => '古蹟歷史建築紀念建築土地容積移轉辦法',
 		'D0070274' => '考古遺址土地容積移轉辦法',
 	);
+
+	/**
+	 * 設定頁勾選畫面的分組（0.2.0）。分類跟 ur-laws 的 laws.json 一致，另加已廢止與容積移轉的相關辦法。
+	 * 不在這裡的 pcode 歸到「其他」。
+	 */
+	const GROUPS = array(
+		'都市更新'           => array( 'D0070008', 'D0070010', 'D0070024', 'D0070025', 'D0070026', 'D0070027', 'D0000236', 'D0070298', 'D0070189', 'J0040041' ),
+		'公開評選'           => array( 'D0070281', 'D0070282', 'D0070283', 'D0070284', 'D0070285' ),
+		'危老重建'           => array( 'D0070249', 'D0070256', 'D0070258', 'D0070259', 'D0070257', 'D0000214', 'G0370025' ),
+		'都市計畫與容積移轉'      => array( 'D0070001', 'D0070028', 'D0070029', 'D0070274' ),
+		'國家住宅及都市更新中心'    => array( 'D0070266', 'D0070268', 'D0070269', 'D0070270', 'D0070271', 'D0070272' ),
+		'已廢止'            => array( 'D0000056', 'D0070193', 'G0400086', 'G0400087' ),
+	);
+
+	/**
+	 * 勾選畫面的資料（純函式）：[分類 => [pcode => 是否收錄]]。白名單裡不在任何分類的放「其他」。
+	 *
+	 * @param string[] $whitelist
+	 * @return array<string, array<string, bool>>
+	 */
+	public static function whitelist_groups( array $whitelist ) {
+		$out   = array();
+		$known = array();
+		foreach ( self::GROUPS as $g => $codes ) {
+			foreach ( $codes as $c ) {
+				$out[ $g ][ $c ] = in_array( $c, $whitelist, true );
+				$known[ $c ]     = true;
+			}
+		}
+		foreach ( $whitelist as $c ) {
+			if ( ! isset( $known[ $c ] ) ) {
+				$out['其他'][ $c ] = true;
+			}
+		}
+		return $out;
+	}
+
+	/**
+	 * 勾選畫面送出的白名單（純函式）：勾選的 pcode ＋「其他 pcode」文字框，去重、保留順序。
+	 *
+	 * @param array      $checked
+	 * @param string     $extra_raw
+	 * @param array|null $invalid 輸出：格式不對的項目。
+	 * @return string[]
+	 */
+	public static function whitelist_from_form( array $checked, $extra_raw, &$invalid = null ) {
+		$codes = array();
+		$bad   = array();
+		foreach ( $checked as $c ) {
+			$c = strtoupper( trim( (string) $c ) );
+			if ( preg_match( '/^[A-Z][0-9]{7}$/', $c ) ) {
+				$codes[ $c ] = true;
+			} else {
+				$bad[] = $c;
+			}
+		}
+		foreach ( self::parse_whitelist( (string) $extra_raw, $extra_bad ) as $c ) {
+			$codes[ $c ] = true;
+		}
+		$invalid = array_merge( $bad, $extra_bad );
+		return array_keys( $codes );
+	}
 
 	/**
 	 * 設定頁顯示用：每行「pcode  # 名稱」。名稱優先取資料庫裡已匯入的。
@@ -206,8 +272,17 @@ class Settings {
 		}
 
 		if ( 'collection' === $tab ) {
-			$raw   = isset( $input['whitelist'] ) ? (string) $input['whitelist'] : '';
-			$codes = self::parse_whitelist( $raw, $invalid );
+			if ( isset( $input['whitelist_ui'] ) && 'checkbox' === $input['whitelist_ui'] ) {
+				// 0.2.0 勾選畫面：勾選的 pcode ＋ 其他 pcode 文字框
+				$codes = self::whitelist_from_form(
+					isset( $input['whitelist_pcodes'] ) ? (array) $input['whitelist_pcodes'] : array(),
+					isset( $input['whitelist_extra'] ) ? (string) $input['whitelist_extra'] : '',
+					$invalid
+				);
+			} else {
+				$raw   = isset( $input['whitelist'] ) ? (string) $input['whitelist'] : '';
+				$codes = self::parse_whitelist( $raw, $invalid );
+			}
 			if ( $invalid ) {
 				add_settings_error(
 					self::OPTION,

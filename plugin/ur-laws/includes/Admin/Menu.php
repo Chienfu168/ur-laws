@@ -23,6 +23,27 @@ class Menu {
 		ImportPage::register();
 		Actions::register();
 		add_action( 'admin_enqueue_scripts', array( __CLASS__, 'assets' ) );
+		add_action( 'admin_notices', array( __CLASS__, 'pending_notice' ) );
+	}
+
+	/** 有待確認的資料包時，在後台各頁提醒（匯入頁本身不重複顯示）。 */
+	public static function pending_notice() {
+		if ( ! current_user_can( Capabilities::MANAGE ) ) {
+			return;
+		}
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- 只判斷目前頁面
+		if ( isset( $_GET['page'] ) && self::SLUG . '-import' === $_GET['page'] ) {
+			return;
+		}
+		$n = \UrLaws\Import\Staging::count_docs();
+		if ( ! $n ) {
+			return;
+		}
+		printf(
+			'<div class="notice notice-warning"><p>都更大全：每週法規更新送來 %d 部法規的資料，<a href="%s">確認後才會寫入</a>。</p></div>',
+			(int) $n,
+			esc_url( self::url( '-import' ) )
+		);
 	}
 
 	public static function add_pages() {
@@ -48,8 +69,13 @@ class Menu {
 			array( '-settings', '設定', Capabilities::MANAGE, array( '\UrLaws\Admin\SettingsPage', 'render' ) ),
 		);
 
+		$pending = current_user_can( Capabilities::MANAGE ) ? \UrLaws\Import\Staging::count_docs() : 0;
 		foreach ( $pages as $p ) {
-			add_submenu_page( self::SLUG, $p[1] . ' ‹ 都更大全', $p[1], $p[2], self::SLUG . $p[0], $p[3] );
+			$label = $p[1];
+			if ( '-import' === $p[0] && $pending ) {
+				$label .= ' <span class="awaiting-mod">' . (int) $pending . '</span>';
+			}
+			add_submenu_page( self::SLUG, $p[1] . ' ‹ 都更大全', $label, $p[2], self::SLUG . $p[0], $p[3] );
 		}
 	}
 

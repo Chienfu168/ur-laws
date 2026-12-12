@@ -6,6 +6,7 @@
  *   php tools/bin/ur-laws fetch  --out DIR
  *   php tools/bin/ur-laws build  --law ChLaw.json.zip --order ChOrder.json.zip --out DIR
  *                                (--site URL [--key KEY] | --whitelist FILE) [--max-kb 2048] [--all]
+ *                                [--only D0070008,D0070010]   只處理白名單裡的這幾部
  *   php tools/bin/ur-laws history --site URL --law ChLaw.json.zip --order ChOrder.json.zip --out DIR
  *                                [--codes data/codes.csv] [--only D0070008,D0070010] [--delay 2] [--cache DIR]
  *   php tools/bin/ur-laws upload --site URL (--key KEY | --user U --app-password P) [--dry-run] FILE...
@@ -125,6 +126,18 @@ function cmd_build( array $o ) {
 		fail( '要給 --site 或 --whitelist' );
 	}
 	out( '白名單 ' . count( $whitelist ) . ' 部' );
+	if ( ! empty( $o['only'] ) ) {
+		$only      = array_filter( array_map( 'strtoupper', array_map( 'trim', explode( ',', (string) $o['only'] ) ) ) );
+		$not_in    = array_diff( $only, $whitelist );
+		$whitelist = array_values( array_intersect( $whitelist, $only ) );
+		if ( $not_in ) {
+			out( '⚠ 這幾部不在網站的收錄清單，略過（要收錄請先到網站「設定 → 收錄」勾選）：' . implode( '、', $not_in ) );
+		}
+		out( '只處理指定的 ' . count( $whitelist ) . ' 部' );
+		if ( ! $whitelist ) {
+			fail( '指定的法規都不在收錄清單裡' );
+		}
+	}
 
 	$res = BundleBuilder::from_moj_files( $o['law'], $o['order'], $whitelist, $hashes, $include_abolished );
 	out( '資料日期：' . json_encode( $res['source'], JSON_UNESCAPED_UNICODE ) );
@@ -286,7 +299,8 @@ function cmd_upload( array $o, array $files ) {
 		$r    = Http::request( 'POST', $url, $headers + array( 'Content-Type' => 'application/json', 'X-UR-Laws-Filename' => basename( $file ) ), file_get_contents( $file ) );
 		$body = json_decode( $r['body'], true );
 		if ( 200 === $r['status'] && is_array( $body ) ) {
-			out( sprintf( '%s：%s，%d 部中 %d 部有變動%s', basename( $file ), $body['status'], $body['docs_total'], $body['docs_changed'], $body['dry_run'] ? '（試算，未寫入）' : '' ) );
+			$note = $body['dry_run'] ? '（試算，未寫入）' : ( 'pending' === $body['status'] ? '（已暫存，等網站後台確認匯入）' : '' );
+			out( sprintf( '%s：%s，%d 部中 %d 部有變動%s', basename( $file ), $body['status'], $body['docs_total'], $body['docs_changed'], $note ) );
 			foreach ( (array) $body['changes'] as $c ) {
 				out( '  · ' . $c );
 			}
